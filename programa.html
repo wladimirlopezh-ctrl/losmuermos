@@ -95,6 +95,11 @@ tbody tr.rural-row td[data-f="hora"]{box-shadow:inset 5px 0 0 #d9822b;}
 .badge.badge-rural::before{content:'🌾 ';}
 td.dia.dia-rural{background:linear-gradient(180deg,#ffd9a8,#fff4e0) !important;color:#5a2d0c;font-weight:800;border-right:3px solid #d9822b !important;}
 
+/* Aviso del nuevo horario (sale en pantalla, imagen compartida e impresión) */
+.aviso-prog{background:#fff8e1;border-top:3px solid var(--gold);padding:12px 18px;text-align:center;color:#4a3b00;font-size:.85rem;line-height:1.5;}
+.aviso-prog strong{display:block;font-size:.95rem;color:#3a2e00;margin-bottom:2px;}
+.aviso-prog[hidden]{display:none;}
+
 /* Domingo por grupos: cada grupo con su color (alto contraste) */
 tr.g1{--gc:#111111;--gc2:#000000;--gt:#e4e4e4;--gtx:#000000;--gpt:#ffffff;}
 tr.g2{--gc:#00a63e;--gc2:#007a2e;--gt:#d6f5e1;--gtx:#00692a;--gpt:#ffffff;}
@@ -353,6 +358,7 @@ td.obs-col{padding:5px !important;background:#fffdf5 !important;}
   <button class="btn btn-drive" onclick="driveCargar()">☁️ Cargar desde Drive</button>
   <button class="btn" style="background:rgba(224,195,74,.18);color:var(--gold);border:1px solid rgba(224,195,74,.3)" onclick="openSemanaModal()">📅 Nueva semana</button>
   <button class="btn" style="background:rgba(66,133,244,.2);color:#8ab4f8;border:1px solid rgba(66,133,244,.35)" onclick="syncTerrToMapa()" title="Enviar territorios asignados al mapa">🗺️ Enviar programa al mapa de territorios</button>
+  <button class="btn" id="btnAviso" style="background:rgba(224,195,74,.18);color:var(--gold);border:1px solid rgba(224,195,74,.3)" onclick="toggleAviso()" title="Mostrar u ocultar el aviso del nuevo horario en el programa">📢 Aviso: Sí</button>
 </div>
 <div class="drive-status" id="driveStatus"></div>
 
@@ -393,6 +399,7 @@ td.obs-col{padding:5px !important;background:#fffdf5 !important;}
     </thead>
     <tbody id="tbody"></tbody>
   </table>
+  <div id="avisoPrograma" class="aviso-prog"></div>
   <div id="doneSummary" class="done-summary"></div>
 </div>
 </div><!-- /tab-programa -->
@@ -1362,10 +1369,18 @@ async function generarCanvas(){
   const cardX=pad,cardY=pad,cardW=W-pad*2;
   const headerH=155,goldBarH=7,theadH=52;
   const rowH=56;
-  const cardH=headerH+goldBarH+theadH+rows.length*rowH;
-
   const cv=document.createElement('canvas');cv.width=W*SCALE;cv.height=H*SCALE;
   const ctx=cv.getContext('2d');ctx.scale(SCALE,SCALE);
+  const F=currentFont.canvas;
+
+  // Aviso del nuevo horario bajo la tabla (si está activo)
+  let avisoLineas=[],avisoH=0;
+  if(avisoActivo()){
+    ctx.font=F.body;
+    avisoLineas=wrapTextLines(ctx,AVISO_PROGRAMA.texto,cardW-120);
+    avisoH=34+28+avisoLineas.length*26+14;
+  }
+  const cardH=headerH+goldBarH+theadH+rows.length*rowH+avisoH;
 
   // Fondo
   const bg=ctx.createLinearGradient(0,0,W,H);
@@ -1380,7 +1395,6 @@ async function generarCanvas(){
   ctx.save();ctx.beginPath();roundRectTop(ctx,cardX,cardY,cardW,headerH,18);
   const hg=ctx.createLinearGradient(cardX,cardY,cardX+cardW,cardY+headerH);
   hg.addColorStop(0,C.greenDark);hg.addColorStop(1,C.greenMid);ctx.fillStyle=hg;ctx.fill();ctx.restore();
-  const F=currentFont.canvas;
   ctx.fillStyle=C.white;ctx.font=F.title;ctx.textAlign='center';ctx.fillText(titulo,W/2,cardY+60);
   ctx.fillStyle=C.greenLight;ctx.font='300 22px sans-serif';ctx.fillText(subtitulo,W/2,cardY+98);
   ctx.fillStyle=C.gold;ctx.font='bold 26px sans-serif';
@@ -1507,6 +1521,19 @@ async function generarCanvas(){
     ctx.save();ctx.fillStyle=bg2;roundRectFill(ctx,bX-bW/2,bY-bH/2,bW,bH,bR);
     ctx.fillStyle=gc?gc.pt:C.white;ctx.textAlign='center';ctx.fillText(terTxt,bX,bY+7,bW-8);ctx.restore();
   });
+
+  // Aviso del nuevo horario
+  if(avisoH){
+    const aY=y+rows.length*rowH;
+    ctx.save();roundRect(ctx,cardX,cardY,cardW,cardH,18);ctx.clip();
+    ctx.fillStyle='#fff8e1';ctx.fillRect(cardX,aY,cardW,avisoH);
+    ctx.fillStyle=C.gold;ctx.fillRect(cardX,aY,cardW,4);
+    ctx.textAlign='center';
+    ctx.fillStyle='#3a2e00';ctx.font='bold '+F.body;ctx.fillText(AVISO_PROGRAMA.titulo,W/2,aY+38);
+    ctx.fillStyle='#4a3b00';ctx.font=F.body;
+    avisoLineas.forEach((l,k)=>ctx.fillText(l,W/2,aY+38+30+k*26));
+    ctx.restore();
+  }
 
   // Canvas final cuadrado 1500×1500 centrado verticalmente
   const finalH=cardY+cardH+pad;
@@ -1694,6 +1721,26 @@ const PLANTILLA_SEMANAL=[
 const DOMINGO_GRUPOS=[1,2,3,4].map(n=>({d:6, hora:'10:30', enc:`Grupo ${n}:\n`, lugar:'', ter:''}));
 const DOMINGO_GENERAL=[{d:6, hora:'10:30', enc:'', lugar:'Salón del Reino', ter:''}];
 function esPrimerDomingoDelMes(fecha){return fecha.getDate()<=7;}
+
+// Aviso del nuevo horario (instrucción del superintendente de circuito). Se puede ocultar con el botón 📢.
+const AVISO_PROGRAMA={
+  titulo:'📢 Nuevo horario de predicación',
+  texto:'Por sugerencia del superintendente de circuito, en los próximos meses se potenciará la predicación por las tardes: martes y viernes a las '+HORA_TARDE+', casa en casa en zona urbana.'
+};
+function avisoActivo(){try{return localStorage.getItem('lm_aviso')!=='off';}catch(e){return true;}}
+function renderAviso(){
+  const el=document.getElementById('avisoPrograma');
+  if(!el)return;
+  const on=avisoActivo();
+  el.innerHTML=`<strong>${AVISO_PROGRAMA.titulo}</strong>${AVISO_PROGRAMA.texto}`;
+  el.hidden=!on;
+  const b=document.getElementById('btnAviso');if(b)b.textContent='📢 Aviso: '+(on?'Sí':'No');
+}
+function toggleAviso(){
+  try{localStorage.setItem('lm_aviso',avisoActivo()?'off':'on');}catch(e){}
+  renderAviso();
+  toast(avisoActivo()?'📢 Aviso visible en el programa':'Aviso oculto');
+}
 
 function generarSemana(){
   const fechaStr=document.getElementById('semanaFecha').value;
@@ -2285,6 +2332,7 @@ buildThemeBar();
 buildFontBar();
 // Cargar desde localStorage automáticamente, o usar datos por defecto
 if(!loadLocal()){render(defaultRows);}
+renderAviso();
 document.getElementById('thAct').style.display='none';
 // Populate territory number select
 (()=>{const s=document.getElementById('tm-num');for(let i=1;i<=33;i++){const o=document.createElement('option');o.value=i;o.textContent='Territorio '+i;s.appendChild(o);}})();
