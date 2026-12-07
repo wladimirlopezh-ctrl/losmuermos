@@ -451,7 +451,7 @@ td.obs-col{padding:5px !important;background:#fffdf5 !important;}
 <div id="semanaModal">
   <div class="semana-box">
     <h3>📅 Nueva semana</h3>
-    <p class="semana-sub">Copia la estructura actual (horarios y lugares), limpia encargados y territorios. Lunes y Miércoles siempre quedan con "Predicación en las calles".</p>
+    <p class="semana-sub">Arma la semana con el horario vigente: martes y viernes por la tarde casa en casa, miércoles negocios, jueves rural, sábado 2 grupos unidos. El primer domingo del mes sale por grupos (4 salidas). Encargados y territorios quedan en blanco para completarlos.</p>
     <div class="semana-date-row">
       <label>Lunes</label>
       <input type="date" id="semanaFecha"/>
@@ -1676,21 +1676,24 @@ function openSemanaModal(){
 }
 function closeSemanaModal(){document.getElementById('semanaModal').classList.remove('open');}
 
-// Plantilla fija de estructura semanal (horarios + lugares, sin datos personales)
+// Plantilla semanal según instrucción del Superintendente de Circuito (prueba de 6 meses, dic-2026).
+// Horario de tarde en un solo lugar para cambiarlo fácil entre verano e invierno.
+const HORA_TARDE='18:30';
+// Cada entrada: d = día (0 lunes … 6 domingo). Martes y viernes AM: sin predicación.
 const PLANTILLA_SEMANAL=[
-  {dia:'__L__', hora:'10:00', lugar:'Salón del Reino',        ter:'Predicación en las calles'},
-  {dia:'',      hora:'18:00', lugar:'Salón del Reino',        ter:''},
-  {dia:'__Ma__',hora:'10:00', lugar:'',                       ter:''},
-  {dia:'',      hora:'18:00', lugar:'',                       ter:''},
-  {dia:'__Mi__',hora:'10:00', lugar:'Salón del Reino',        ter:'Predicación en las calles'},
-  {dia:'__J__', hora:'10:00', lugar:'Salón del Reino',        ter:''},
-  {dia:'__V__', hora:'10:00', lugar:'',                       ter:''},
-  {dia:'',      hora:'18:30', lugar:'Salón del Reino',        ter:''},
-  {dia:'__Sa__',hora:'10:30', lugar:'',                       ter:''},
-  {dia:'',      hora:'10:30', lugar:'',                       ter:''},
-  {dia:'__Do__',hora:'10:30', lugar:'Salón del Reino',        ter:''},
+  {d:0, hora:'10:00',    enc:'',               lugar:'Salón del Reino', ter:'Predicación en las calles y carritos'},
+  {d:0, hora:HORA_TARDE, enc:'',               lugar:'Zoom',            ter:'Predicación por cartas'},
+  {d:1, hora:HORA_TARDE, enc:'',               lugar:'',                ter:'Casa en casa · Zona urbana'},
+  {d:2, hora:'10:00',    enc:'',               lugar:'',                ter:'Territorio de Negocios'},
+  {d:3, hora:'10:00',    enc:'',               lugar:'',                ter:'Predicación Rural: '},
+  {d:4, hora:HORA_TARDE, enc:'',               lugar:'',                ter:'Casa en casa · Zona urbana'},
+  {d:5, hora:'10:30',    enc:'Grupos 1 y 2:\n', lugar:'',               ter:''},
+  {d:5, hora:'10:30',    enc:'Grupos 3 y 4:\n', lugar:'',               ter:''},
 ];
-const PLANTILLA_DIAS={'__L__':0,'__Ma__':1,'__Mi__':2,'__J__':3,'__V__':4,'__Sa__':5,'__Do__':6};
+// Domingo: el primero de cada mes sale cada grupo por separado (4 salidas); los demás, una salida general.
+const DOMINGO_GRUPOS=[1,2,3,4].map(n=>({d:6, hora:'10:30', enc:`Grupo ${n}:\n`, lugar:'', ter:''}));
+const DOMINGO_GENERAL=[{d:6, hora:'10:30', enc:'', lugar:'Salón del Reino', ter:''}];
+function esPrimerDomingoDelMes(fecha){return fecha.getDate()<=7;}
 
 function generarSemana(){
   const fechaStr=document.getElementById('semanaFecha').value;
@@ -1711,33 +1714,34 @@ function generarSemana(){
   const mesStr=lunes.getMonth()===domingo.getMonth()?mesIni:`${mesIni} / ${MESES_ES[domingo.getMonth()]}`;
   document.getElementById('subtitulo').innerText=`${dIni} al ${dFin} de ${mesStr}`;
 
-  // Intentar copiar lugares de la semana actual si tiene la estructura completa (11 filas)
+  // Recordar los lugares de la semana actual por día + hora (+ orden), para reutilizarlos
   const lugaresActuales={};
-  if(rowsActuales.length===PLANTILLA_SEMANAL.length){
-    rowsActuales.forEach((r,i)=>{ lugaresActuales[i]=r.lugar; });
-  }
+  let diaIdx=-1;
+  rowsActuales.forEach(r=>{
+    if(r.dia){const nombre=r.dia.trim().split(/\s+/)[0];diaIdx=DIAS_SEMANA.indexOf(nombre);}
+    if(diaIdx<0||!r.lugar)return;
+    let k=0;while(lugaresActuales[`${diaIdx}|${r.hora}|${k}`]!==undefined)k++;
+    lugaresActuales[`${diaIdx}|${r.hora}|${k}`]=r.lugar;
+  });
 
-  const FIJOS={0:'Predicación en las calles', 2:'Predicación en las calles'};
-
-  const newRows=PLANTILLA_SEMANAL.map((p,i)=>{
+  const primerDomingo=esPrimerDomingoDelMes(domingo);
+  const plantilla=[...PLANTILLA_SEMANAL,...(primerDomingo?DOMINGO_GRUPOS:DOMINGO_GENERAL)];
+  const usados={};
+  let diaPrevio=-1;
+  const newRows=plantilla.map(p=>{
     let diaStr='';
-    if(p.dia!==''){
-      const offset=PLANTILLA_DIAS[p.dia];
-      const fecha=new Date(lunes);fecha.setDate(lunes.getDate()+offset);
-      diaStr=`${DIAS_SEMANA[offset]}\n${String(fecha.getDate()).padStart(2,'0')}`;
+    if(p.d!==diaPrevio){
+      const fecha=new Date(lunes);fecha.setDate(lunes.getDate()+p.d);
+      diaStr=`${DIAS_SEMANA[p.d]}\n${String(fecha.getDate()).padStart(2,'0')}`;
+      diaPrevio=p.d;
     }
-    const offset=p.dia!==''?PLANTILLA_DIAS[p.dia]:null;
-    return{
-      dia:diaStr,
-      hora:p.hora,
-      enc:'',
-      lugar:lugaresActuales[i]!==undefined?lugaresActuales[i]:p.lugar,
-      ter:(offset!==null&&FIJOS[offset])?FIJOS[offset]:p.ter
-    };
+    const base=`${p.d}|${p.hora}`;const k=usados[base]||0;usados[base]=k+1;
+    const lugarPrevio=lugaresActuales[`${base}|${k}`];
+    return{dia:diaStr,hora:p.hora,enc:p.enc,lugar:p.lugar||lugarPrevio||'',ter:p.ter};
   });
 
   render(newRows);saveLocal();closeSemanaModal();
-  toast(`✅ Semana ${dIni}–${dFin} de ${mesIni} generada`);
+  toast(`✅ Semana ${dIni}–${dFin} de ${mesIni} generada${primerDomingo?' · domingo por grupos':''}`);
 }
 
 // ── HISTORIAL TERRITORIOS ──
