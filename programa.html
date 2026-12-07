@@ -88,6 +88,13 @@ tr.row-done td{opacity:.5;}
 tr.row-done .badge{background:linear-gradient(135deg,#6b7280,#4b5563);text-decoration:line-through;}
 tr.row-done .hora-pill{text-decoration:line-through;}
 
+/* Predicación rural: fila resaltada, franja naranja y texto en negrita */
+tbody tr.rural-row td:not(.dia){background:#fff4e0;font-weight:700;color:#5a2d0c;}
+tbody tr.rural-row td[data-f="hora"]{box-shadow:inset 5px 0 0 #d9822b;}
+.badge.badge-rural{background:linear-gradient(135deg,#d9822b,#a14d12);}
+.badge.badge-rural::before{content:'🌾 ';}
+td.dia.dia-rural{background:linear-gradient(180deg,#ffd9a8,#fff4e0) !important;color:#5a2d0c;font-weight:800;border-right:3px solid #d9822b !important;}
+
 th.obs-col-th{width:150px;}
 td.obs-col{padding:5px !important;background:#fffdf5 !important;}
 .obs-input{width:100%;padding:6px 8px;border:1.5px solid rgba(224,195,74,.35);border-radius:6px;font-family:'Lato',sans-serif;font-size:.78rem;color:#5a4a1e;background:#fffef8;outline:none;transition:border .2s,background .2s;}
@@ -290,6 +297,9 @@ td.obs-col{padding:5px !important;background:#fffdf5 !important;}
   .badge{background:linear-gradient(135deg,var(--gm),var(--gd)) !important;color:#fff !important;font-size:.7rem !important;padding:3px 7px !important;}
   tbody tr:nth-child(odd){background:#fff !important;}
   tbody tr:nth-child(even){background:var(--alt) !important;}
+  tbody tr.rural-row td:not(.dia){background:#fff4e0 !important;font-weight:700 !important;}
+  .badge.badge-rural{background:linear-gradient(135deg,#d9822b,#a14d12) !important;}
+  td.dia.dia-rural{background:linear-gradient(180deg,#ffd9a8,#fff4e0) !important;color:#5a2d0c !important;}
   @page{margin:8mm;size:A4 portrait;}
 }
 
@@ -909,6 +919,7 @@ function normalizeRows(rows){
   return result;
 }
 
+function esRural(ter){return /rural/i.test(ter||'');}
 function render(rows){
   rows=normalizeRows(rows);
   const tbody=document.getElementById('tbody');
@@ -925,17 +936,20 @@ function render(rows){
   rows.forEach((r,i)=>{
     const tr=document.createElement('tr');
     if(r.done)tr.classList.add('row-done');
+    const rural=esRural(r.ter);
+    if(rural)tr.classList.add('rural-row');
     let diaCell='';
     if(spans[i]>0){
       const diaHtml=r.dia.replace(/\n/g,' ');
-      diaCell=`<td class="dia" data-f="dia" rowspan="${spans[i]}" ${ce}>${diaHtml}</td>`;
+      const diaRural=rows.slice(i,i+spans[i]).some(x=>esRural(x.ter));
+      diaCell=`<td class="dia${diaRural?' dia-rural':''}" data-f="dia" rowspan="${spans[i]}" ${ce}>${diaHtml}</td>`;
     }
     tr.innerHTML=`
       ${diaCell}
       <td data-f="hora" ${ce}><span class="hora-pill">${r.hora}</span></td>
       <td data-f="enc" ${ce}>${r.enc.replace(/\n/g,'<br>')}</td>
       <td data-f="lugar" ${ce}>${r.lugar}</td>
-      <td data-f="ter" ${ce}><span class="badge">${r.ter}</span></td>
+      <td data-f="ter" ${ce}><span class="badge${rural?' badge-rural':''}">${r.ter}</span></td>
       <td class="done-col"><input type="checkbox" class="chk-done" ${r.done?'checked':''} onchange="toggleDone(this)" title="Marcar territorio como trabajado"/></td>
       <td class="obs-col"><input type="text" class="obs-input${r.obs?' has-obs':''}" value="${escAttr(r.obs)}" placeholder="Ej: hasta manzana C" oninput="onObsInput(this)" title="Hasta dónde se llegó, para que el próximo encargado sepa dónde continuar"/></td>
       <td class="act-col" style="display:${editing?'':'none'}">
@@ -1363,15 +1377,23 @@ async function generarCanvas(){
   for(let i=0;i<rows.length;i++){if(rows[i].dia){let j=i+1;while(j<rows.length&&rows[j].dia===''){spans[i]++;j++;}}}
   const groupStart={};
   for(let i=0;i<rows.length;i++){if(rows[i].dia){for(let j=i;j<i+spans[i];j++)groupStart[j]=i;}}
+  // Días que contienen al menos una salida de predicación rural
+  const diaRural={};
+  for(let i=0;i<rows.length;i++){if(rows[i].dia)diaRural[i]=rows.slice(i,i+spans[i]).some(x=>esRural(x.ter));}
 
   // Fondos filas
   rows.forEach((r,i)=>{
     const rowY=y+i*rowH;
     ctx.fillStyle=i%2===0?C.white:C.greenAlt;ctx.fillRect(cardX,rowY,cardW,rowH);
+    if(esRural(r.ter)){
+      ctx.fillStyle='#fff4e0';ctx.fillRect(cardX+colW[0],rowY,cardW-colW[0],rowH);
+      ctx.fillStyle='#d9822b';ctx.fillRect(cardX+colW[0],rowY,6,rowH);
+    }
     const gi=groupStart[i];
     if(gi!==undefined){
       const dg=ctx.createLinearGradient(cardX,y+gi*rowH,cardX,y+gi*rowH+spans[gi]*rowH);
-      dg.addColorStop(0,C.greenLight);dg.addColorStop(1,'#daf4e4');
+      if(diaRural[gi]){dg.addColorStop(0,'#ffd9a8');dg.addColorStop(1,'#fff4e0');}
+      else{dg.addColorStop(0,C.greenLight);dg.addColorStop(1,'#daf4e4');}
       ctx.fillStyle=dg;ctx.fillRect(cardX,rowY,colW[0],rowH);
     }
   });
@@ -1386,12 +1408,12 @@ async function generarCanvas(){
       const gRowY=y+gi*rowH;const diaH=spans[i]*rowH;
       const cCX=cardX+colW[0]/2;const mY=gRowY+diaH/2;
       ctx.save();ctx.beginPath();ctx.rect(cardX+2,gRowY,colW[0]-4,diaH);ctx.clip();
-      ctx.fillStyle=C.greenDark;ctx.textAlign='center';ctx.font=F.dia;
+      ctx.fillStyle=diaRural[gi]?'#5a2d0c':C.greenDark;ctx.textAlign='center';ctx.font=F.dia;
       ctx.fillText(r.dia,cCX,mY+7,colW[0]-8);
       ctx.restore();
     }
-    // Separadores verdes
-    ctx.fillStyle=C.greenMid;ctx.fillRect(cardX+colW[0]-3,rowY,3,rowH);
+    // Separadores verdes (naranjos si el día tiene predicación rural)
+    ctx.fillStyle=diaRural[gi]?'#d9822b':C.greenMid;ctx.fillRect(cardX+colW[0]-3,rowY,3,rowH);
     ctx.fillStyle='#cde9d7';ctx.fillRect(cardX+colW[0],rowY+rowH-1,cardW-colW[0],1);
 
     let cx2=cardX+colW[0];
@@ -1400,24 +1422,28 @@ async function generarCanvas(){
     ctx.save();ctx.fillStyle=C.greenDark;roundRectFill(ctx,hX-pW/2,hY-pH/2,pW,pH,pR);
     ctx.fillStyle=C.white;ctx.font=F.badge;ctx.textAlign='center';ctx.fillText(r.hora,hX,hY+7);ctx.restore();
     cx2+=colW[1];ctx.fillStyle='#cde9d7';ctx.fillRect(cx2-1,rowY,1,rowH);
-    // Encargado
-    ctx.fillStyle=C.textDark;ctx.font=F.body;ctx.textAlign='center';
+    // Encargado (en negrita y tono tierra si es predicación rural)
+    const rural=esRural(r.ter);
+    const fBody=rural?'bold '+F.body:F.body,cText=rural?'#5a2d0c':C.textDark;
+    ctx.fillStyle=cText;ctx.font=fBody;ctx.textAlign='center';
     const el=r.enc.split('\n');
     if(el.length>1){ctx.fillText(el[0],cx2+colW[2]/2,rowY+rowH/2-9,colW[2]-8);ctx.fillText(el[1],cx2+colW[2]/2,rowY+rowH/2+11,colW[2]-8);}
     else{ctx.fillText(r.enc,cx2+colW[2]/2,rowY+rowH/2+7,colW[2]-8);}
     cx2+=colW[2];ctx.fillStyle='#cde9d7';ctx.fillRect(cx2-1,rowY,1,rowH);
     // Lugar
-    ctx.fillStyle=C.textDark;ctx.font=F.body;ctx.textAlign='center';
+    ctx.fillStyle=cText;ctx.font=fBody;ctx.textAlign='center';
     ctx.fillText(r.lugar,cx2+colW[3]/2,rowY+rowH/2+7,colW[3]-8);
     cx2+=colW[3];ctx.fillStyle='#cde9d7';ctx.fillRect(cx2-1,rowY,1,rowH);
     // Territorio badge
     const bX=cx2+colW[4]/2,bY=rowY+rowH/2;
     ctx.font=F.badge;
-    const bW=Math.min(ctx.measureText(r.ter).width+22,colW[4]-14),bH=28,bR=7;
+    const terTxt=rural?'🌾 '+r.ter:r.ter;
+    const bW=Math.min(ctx.measureText(terTxt).width+22,colW[4]-14),bH=28,bR=7;
     const bg2=ctx.createLinearGradient(bX-bW/2,bY,bX+bW/2,bY);
-    bg2.addColorStop(0,C.greenMid);bg2.addColorStop(1,C.greenDark);
+    if(rural){bg2.addColorStop(0,'#d9822b');bg2.addColorStop(1,'#a14d12');}
+    else{bg2.addColorStop(0,C.greenMid);bg2.addColorStop(1,C.greenDark);}
     ctx.save();ctx.fillStyle=bg2;roundRectFill(ctx,bX-bW/2,bY-bH/2,bW,bH,bR);
-    ctx.fillStyle=C.white;ctx.textAlign='center';ctx.fillText(r.ter,bX,bY+7,bW-8);ctx.restore();
+    ctx.fillStyle=C.white;ctx.textAlign='center';ctx.fillText(terTxt,bX,bY+7,bW-8);ctx.restore();
   });
 
   // Canvas final cuadrado 1500×1500 centrado verticalmente
