@@ -95,6 +95,21 @@ tbody tr.rural-row td[data-f="hora"]{box-shadow:inset 5px 0 0 #d9822b;}
 .badge.badge-rural::before{content:'🌾 ';}
 td.dia.dia-rural{background:linear-gradient(180deg,#ffd9a8,#fff4e0) !important;color:#5a2d0c;font-weight:800;border-right:3px solid #d9822b !important;}
 
+/* Domingo por grupos: cada grupo con su color (alto contraste) */
+tr.g1{--gc:#111111;--gc2:#000000;--gt:#e4e4e4;--gtx:#000000;--gpt:#ffffff;}
+tr.g2{--gc:#00a63e;--gc2:#007a2e;--gt:#d6f5e1;--gtx:#00692a;--gpt:#ffffff;}
+tr.g3{--gc:#0057ff;--gc2:#003ec0;--gt:#dbe7ff;--gtx:#0040c0;--gpt:#ffffff;}
+tr.g4{--gc:#ffd600;--gc2:#f5b800;--gt:#fff5bf;--gtx:#5c4600;--gpt:#111111;}
+tbody tr.grupo-row td:not(.dia){background:var(--gt);}
+tbody tr.grupo-row td[data-f="hora"]{box-shadow:inset 6px 0 0 var(--gc);}
+tbody tr.grupo-row td[data-f="enc"]{font-weight:700;color:var(--gtx);}
+.grp-pill{display:inline-block;background:linear-gradient(135deg,var(--gc),var(--gc2));color:var(--gpt);border-radius:12px;padding:1px 10px;font-size:.7rem;font-weight:800;letter-spacing:.5px;margin-bottom:3px;}
+.grp-colon{font-size:0;}
+tr.grupo-row .badge{background:linear-gradient(135deg,var(--gc),var(--gc2));color:var(--gpt);}
+td.dia.dia-grupos{background:#fff !important;position:relative;padding-left:18px;}
+td.dia.dia-grupos::before{content:'';position:absolute;left:0;top:0;bottom:0;width:9px;background:linear-gradient(180deg,#111 0 25%,#00a63e 25% 50%,#0057ff 50% 75%,#ffd600 75%);}
+td.dia.dia-grupos::after{content:'POR GRUPOS';display:block;font-family:Lato,sans-serif;font-size:.66rem;font-weight:800;letter-spacing:1px;margin-top:4px;color:#333;}
+
 th.obs-col-th{width:150px;}
 td.obs-col{padding:5px !important;background:#fffdf5 !important;}
 .obs-input{width:100%;padding:6px 8px;border:1.5px solid rgba(224,195,74,.35);border-radius:6px;font-family:'Lato',sans-serif;font-size:.78rem;color:#5a4a1e;background:#fffef8;outline:none;transition:border .2s,background .2s;}
@@ -300,6 +315,9 @@ td.obs-col{padding:5px !important;background:#fffdf5 !important;}
   tbody tr.rural-row td:not(.dia){background:#fff4e0 !important;font-weight:700 !important;}
   .badge.badge-rural{background:linear-gradient(135deg,#d9822b,#a14d12) !important;}
   td.dia.dia-rural{background:linear-gradient(180deg,#ffd9a8,#fff4e0) !important;color:#5a2d0c !important;}
+  tbody tr.grupo-row td:not(.dia){background:var(--gt) !important;}
+  tr.grupo-row .badge,.grp-pill{background:linear-gradient(135deg,var(--gc),var(--gc2)) !important;color:var(--gpt) !important;}
+  td.dia.dia-grupos{background:#fff !important;}
   @page{margin:8mm;size:A4 portrait;}
 }
 
@@ -878,8 +896,8 @@ const defaultRows=[
   {dia:"",              hora:"10:30",enc:"Grupos 3 y 4:\nFabian Arévalo",lugar:"Familia Fuentes",        ter:"Territorio 12"},
   {dia:"Domingo\n13",   hora:"10:30",enc:"Grupo 1:\nWladimir López",      lugar:"Familia Araya",          ter:"Territorio 33"},
   {dia:"",              hora:"10:30",enc:"Grupo 2:\nEdgardo Salcedo",     lugar:"Salón del Reino",        ter:"Territorio 23"},
-  {dia:"",              hora:"10:30",enc:"Andrés Acuña",                  lugar:"Casa Hna. Wally Ovalle", ter:"Territorio 10"},
-  {dia:"",              hora:"10:30",enc:"Ricardo Flores",                lugar:"Familia Lazo",           ter:"Territorio 18"},
+  {dia:"",              hora:"10:30",enc:"Grupo 3:\nAndrés Acuña",        lugar:"Casa Hna. Wally Ovalle", ter:"Territorio 10"},
+  {dia:"",              hora:"10:30",enc:"Grupo 4:\nRicardo Flores",      lugar:"Familia Lazo",           ter:"Territorio 18"},
 ];
 
 let editing=false;
@@ -920,6 +938,11 @@ function normalizeRows(rows){
 }
 
 function esRural(ter){return /rural/i.test(ter||'');}
+// Domingo por grupos: encargado escrito como "Grupo N: Nombre" (singular, N de 1 a 4)
+const GRUPO_RE=/^\s*Grupo\s+([1-4])\s*:\s*/i;
+function grupoIndividual(enc){const m=(enc||'').match(GRUPO_RE);return m?parseInt(m[1]):0;}
+const GRUPO_COLORES={1:{c:'#111111',c2:'#000000',t:'#e4e4e4',tx:'#000000',pt:'#ffffff'},2:{c:'#00a63e',c2:'#007a2e',t:'#d6f5e1',tx:'#00692a',pt:'#ffffff'},3:{c:'#0057ff',c2:'#003ec0',t:'#dbe7ff',tx:'#0040c0',pt:'#ffffff'},4:{c:'#ffd600',c2:'#f5b800',t:'#fff5bf',tx:'#5c4600',pt:'#111111'}};
+function esDiaGrupos(rowsDia){return rowsDia.filter(x=>grupoIndividual(x.enc)).length>=2;}
 function render(rows){
   rows=normalizeRows(rows);
   const tbody=document.getElementById('tbody');
@@ -937,19 +960,26 @@ function render(rows){
     const tr=document.createElement('tr');
     if(r.done)tr.classList.add('row-done');
     const rural=esRural(r.ter);
-    if(rural)tr.classList.add('rural-row');
+    const grupo=grupoIndividual(r.enc);
+    if(grupo)tr.classList.add('grupo-row','g'+grupo);
+    else if(rural)tr.classList.add('rural-row');
     let diaCell='';
     if(spans[i]>0){
       const diaHtml=r.dia.replace(/\n/g,' ');
-      const diaRural=rows.slice(i,i+spans[i]).some(x=>esRural(x.ter));
-      diaCell=`<td class="dia${diaRural?' dia-rural':''}" data-f="dia" rowspan="${spans[i]}" ${ce}>${diaHtml}</td>`;
+      const rowsDia=rows.slice(i,i+spans[i]);
+      const diaCls=esDiaGrupos(rowsDia)?' dia-grupos':(rowsDia.some(x=>esRural(x.ter))?' dia-rural':'');
+      diaCell=`<td class="dia${diaCls}" data-f="dia" rowspan="${spans[i]}" ${ce}>${diaHtml}</td>`;
     }
+    // "Grupo N:" se muestra como etiqueta de color; el texto se conserva para no perder el dato
+    const encHtml=grupo
+      ?`<span class="grp-pill">Grupo ${grupo}<span class="grp-colon">:</span></span><br>${r.enc.replace(GRUPO_RE,'').replace(/\n/g,'<br>')}`
+      :r.enc.replace(/\n/g,'<br>');
     tr.innerHTML=`
       ${diaCell}
       <td data-f="hora" ${ce}><span class="hora-pill">${r.hora}</span></td>
-      <td data-f="enc" ${ce}>${r.enc.replace(/\n/g,'<br>')}</td>
+      <td data-f="enc" ${ce}>${encHtml}</td>
       <td data-f="lugar" ${ce}>${r.lugar}</td>
-      <td data-f="ter" ${ce}><span class="badge${rural?' badge-rural':''}">${r.ter}</span></td>
+      <td data-f="ter" ${ce}><span class="badge${rural&&!grupo?' badge-rural':''}">${r.ter}</span></td>
       <td class="done-col"><input type="checkbox" class="chk-done" ${r.done?'checked':''} onchange="toggleDone(this)" title="Marcar territorio como trabajado"/></td>
       <td class="obs-col"><input type="text" class="obs-input${r.obs?' has-obs':''}" value="${escAttr(r.obs)}" placeholder="Ej: hasta manzana C" oninput="onObsInput(this)" title="Hasta dónde se llegó, para que el próximo encargado sepa dónde continuar"/></td>
       <td class="act-col" style="display:${editing?'':'none'}">
@@ -1380,17 +1410,26 @@ async function generarCanvas(){
   // Días que contienen al menos una salida de predicación rural
   const diaRural={};
   for(let i=0;i<rows.length;i++){if(rows[i].dia)diaRural[i]=rows.slice(i,i+spans[i]).some(x=>esRural(x.ter));}
+  // Días con salidas por grupos individuales ("Grupo N:")
+  const diaGrupos={};
+  for(let i=0;i<rows.length;i++){if(rows[i].dia)diaGrupos[i]=esDiaGrupos(rows.slice(i,i+spans[i]));}
 
   // Fondos filas
   rows.forEach((r,i)=>{
     const rowY=y+i*rowH;
     ctx.fillStyle=i%2===0?C.white:C.greenAlt;ctx.fillRect(cardX,rowY,cardW,rowH);
-    if(esRural(r.ter)){
+    const gN=grupoIndividual(r.enc);
+    if(gN){
+      const gc=GRUPO_COLORES[gN];
+      ctx.fillStyle=gc.t;ctx.fillRect(cardX+colW[0],rowY,cardW-colW[0],rowH);
+      ctx.fillStyle=gc.c;ctx.fillRect(cardX+colW[0],rowY,6,rowH);
+    }else if(esRural(r.ter)){
       ctx.fillStyle='#fff4e0';ctx.fillRect(cardX+colW[0],rowY,cardW-colW[0],rowH);
       ctx.fillStyle='#d9822b';ctx.fillRect(cardX+colW[0],rowY,6,rowH);
     }
     const gi=groupStart[i];
     if(gi!==undefined){
+      if(diaGrupos[gi]){ctx.fillStyle=C.white;ctx.fillRect(cardX,rowY,colW[0],rowH);return;}
       const dg=ctx.createLinearGradient(cardX,y+gi*rowH,cardX,y+gi*rowH+spans[gi]*rowH);
       if(diaRural[gi]){dg.addColorStop(0,'#ffd9a8');dg.addColorStop(1,'#fff4e0');}
       else{dg.addColorStop(0,C.greenLight);dg.addColorStop(1,'#daf4e4');}
@@ -1408,12 +1447,21 @@ async function generarCanvas(){
       const gRowY=y+gi*rowH;const diaH=spans[i]*rowH;
       const cCX=cardX+colW[0]/2;const mY=gRowY+diaH/2;
       ctx.save();ctx.beginPath();ctx.rect(cardX+2,gRowY,colW[0]-4,diaH);ctx.clip();
-      ctx.fillStyle=diaRural[gi]?'#5a2d0c':C.greenDark;ctx.textAlign='center';ctx.font=F.dia;
-      ctx.fillText(r.dia,cCX,mY+7,colW[0]-8);
+      if(diaGrupos[gi]){
+        // Barra con los cuatro colores de grupo + leyenda "POR GRUPOS"
+        [1,2,3,4].forEach((n,k)=>{ctx.fillStyle=GRUPO_COLORES[n].c;ctx.fillRect(cardX+2,gRowY+diaH*k/4,10,diaH/4);});
+        ctx.fillStyle=C.greenDark;ctx.textAlign='center';ctx.font=F.dia;
+        ctx.fillText(r.dia,cCX+6,mY-2,colW[0]-22);
+        ctx.fillStyle='#333';ctx.font='800 13px "Lato",sans-serif';
+        ctx.fillText('POR GRUPOS',cCX+6,mY+20,colW[0]-22);
+      }else{
+        ctx.fillStyle=diaRural[gi]?'#5a2d0c':C.greenDark;ctx.textAlign='center';ctx.font=F.dia;
+        ctx.fillText(r.dia,cCX,mY+7,colW[0]-8);
+      }
       ctx.restore();
     }
     // Separadores verdes (naranjos si el día tiene predicación rural)
-    ctx.fillStyle=diaRural[gi]?'#d9822b':C.greenMid;ctx.fillRect(cardX+colW[0]-3,rowY,3,rowH);
+    ctx.fillStyle=diaGrupos[gi]?'#111':(diaRural[gi]?'#d9822b':C.greenMid);ctx.fillRect(cardX+colW[0]-3,rowY,3,rowH);
     ctx.fillStyle='#cde9d7';ctx.fillRect(cardX+colW[0],rowY+rowH-1,cardW-colW[0],1);
 
     let cx2=cardX+colW[0];
@@ -1423,11 +1471,24 @@ async function generarCanvas(){
     ctx.fillStyle=C.white;ctx.font=F.badge;ctx.textAlign='center';ctx.fillText(r.hora,hX,hY+7);ctx.restore();
     cx2+=colW[1];ctx.fillStyle='#cde9d7';ctx.fillRect(cx2-1,rowY,1,rowH);
     // Encargado (en negrita y tono tierra si es predicación rural)
-    const rural=esRural(r.ter);
+    const gN=grupoIndividual(r.enc),gc=gN?GRUPO_COLORES[gN]:null;
+    const rural=esRural(r.ter)&&!gN;
     const fBody=rural?'bold '+F.body:F.body,cText=rural?'#5a2d0c':C.textDark;
     ctx.fillStyle=cText;ctx.font=fBody;ctx.textAlign='center';
     const el=r.enc.split('\n');
-    if(el.length>1){ctx.fillText(el[0],cx2+colW[2]/2,rowY+rowH/2-9,colW[2]-8);ctx.fillText(el[1],cx2+colW[2]/2,rowY+rowH/2+11,colW[2]-8);}
+    if(gc){
+      // Etiqueta "GRUPO N" de color y nombre en negrita del mismo tono
+      const eX=cx2+colW[2]/2;
+      ctx.save();ctx.font='800 14px "Lato",sans-serif';
+      const lbl='GRUPO '+gN,lW=ctx.measureText(lbl).width+20;
+      const lg=ctx.createLinearGradient(eX-lW/2,0,eX+lW/2,0);lg.addColorStop(0,gc.c);lg.addColorStop(1,gc.c2);
+      ctx.fillStyle=lg;roundRectFill(ctx,eX-lW/2,rowY+6,lW,20,10);
+      ctx.fillStyle=gc.pt;ctx.textAlign='center';ctx.fillText(lbl,eX,rowY+21);
+      ctx.fillStyle=gc.tx;ctx.font='bold '+F.body;
+      ctx.fillText(r.enc.replace(GRUPO_RE,'').replace(/\n/g,' '),eX,rowY+rowH-9,colW[2]-8);
+      ctx.restore();
+    }
+    else if(el.length>1){ctx.fillText(el[0],cx2+colW[2]/2,rowY+rowH/2-9,colW[2]-8);ctx.fillText(el[1],cx2+colW[2]/2,rowY+rowH/2+11,colW[2]-8);}
     else{ctx.fillText(r.enc,cx2+colW[2]/2,rowY+rowH/2+7,colW[2]-8);}
     cx2+=colW[2];ctx.fillStyle='#cde9d7';ctx.fillRect(cx2-1,rowY,1,rowH);
     // Lugar
@@ -1440,10 +1501,11 @@ async function generarCanvas(){
     const terTxt=rural?'🌾 '+r.ter:r.ter;
     const bW=Math.min(ctx.measureText(terTxt).width+22,colW[4]-14),bH=28,bR=7;
     const bg2=ctx.createLinearGradient(bX-bW/2,bY,bX+bW/2,bY);
-    if(rural){bg2.addColorStop(0,'#d9822b');bg2.addColorStop(1,'#a14d12');}
+    if(gc){bg2.addColorStop(0,gc.c);bg2.addColorStop(1,gc.c2);}
+    else if(rural){bg2.addColorStop(0,'#d9822b');bg2.addColorStop(1,'#a14d12');}
     else{bg2.addColorStop(0,C.greenMid);bg2.addColorStop(1,C.greenDark);}
     ctx.save();ctx.fillStyle=bg2;roundRectFill(ctx,bX-bW/2,bY-bH/2,bW,bH,bR);
-    ctx.fillStyle=C.white;ctx.textAlign='center';ctx.fillText(terTxt,bX,bY+7,bW-8);ctx.restore();
+    ctx.fillStyle=gc?gc.pt:C.white;ctx.textAlign='center';ctx.fillText(terTxt,bX,bY+7,bW-8);ctx.restore();
   });
 
   // Canvas final cuadrado 1500×1500 centrado verticalmente
