@@ -70,7 +70,7 @@ thead th:last-child{border-right:none;}
 th.col-act{background:var(--gd);width:40px;}
 tbody tr:nth-child(odd){background:var(--w);}
 tbody tr:nth-child(even){background:var(--alt);}
-tbody tr:hover{background:#b6e8c3;}
+tbody tr:hover{background:#dfe8f2;}
 tbody td{padding:11px 14px;text-align:center;font-size:.88rem;color:var(--td);border-right:1px solid var(--row-border);border-bottom:1px solid var(--row-border);vertical-align:middle;line-height:1.45;}
 tbody td:last-child{border-right:none;}
 td.dia{font-family:'Carlito',sans-serif;font-weight:600;font-size:.95rem;color:var(--gd);background:linear-gradient(180deg,var(--gl),#e6eef6) !important;border-right:3px solid var(--gm) !important;text-align:center;vertical-align:middle;}
@@ -175,7 +175,38 @@ td.obs-col{padding:5px !important;background:#fffdf5 !important;}
 .hist-bar-bg{height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-top:3px;}
 .hist-bar-fill{height:100%;border-radius:3px;}
 
-/* ══ TERRITORIES ══ */
+/* ══ REGISTRO DE TERRITORIOS ══ */
+.reg-acciones{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+.reg-seg{display:flex;gap:6px;padding:12px 16px 4px;}
+.reg-seg button{flex:1;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#aaa;font-family:'Carlito',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;}
+.reg-seg button.active{background:var(--gm);color:#fff;border-color:var(--gl);}
+.reg-resumen{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px;}
+.reg-stat{flex:1;min-width:120px;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 12px;font-size:.74rem;color:#aaa;}
+.reg-stat strong{display:block;font-size:1.3rem;color:#fff;}
+.reg-sec{font-size:.68rem;font-weight:700;color:#8fa3bf;text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px;}
+.reg-item{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:10px;margin-bottom:6px;overflow:hidden;}
+.reg-head{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;}
+.reg-head:hover{background:rgba(255,255,255,.05);}
+.reg-num{width:36px;height:36px;border-radius:9px;background:var(--gd);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.reg-info{flex:1;min-width:0;}
+.reg-tit{font-size:.9rem;font-weight:700;color:#e6e6e6;}
+.reg-sub{font-size:.74rem;color:#8a8a8a;margin-top:1px;}
+.reg-sub b{color:#c8d8e8;font-weight:700;}
+.reg-chip{font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:14px;white-space:nowrap;flex-shrink:0;}
+.reg-curso{background:rgba(251,191,36,.15);color:#fbbf24;}
+.reg-nunca{background:rgba(239,68,68,.22);color:#fca5a5;}
+.reg-rojo{background:rgba(239,68,68,.15);color:#f87171;}
+.reg-naranjo{background:rgba(249,115,22,.15);color:#fb923c;}
+.reg-amarillo{background:rgba(234,179,8,.13);color:#facc15;}
+.reg-verde{background:rgba(52,211,153,.12);color:#34d399;}
+.reg-chev{color:#666;transition:transform .2s;}
+.reg-item.open .reg-chev{transform:rotate(90deg);}
+.reg-body{padding:6px 12px 12px;border-top:1px solid rgba(255,255,255,.06);}
+.reg-body .mz-table tbody tr,.reg-body .mz-table tbody tr:hover{background:transparent;}
+.reg-body .mz-table tbody td{background:transparent;color:#d0d0d0;text-align:left;font-size:.8rem;padding:6px 10px;border-right:none;border-bottom:1px solid rgba(255,255,255,.06);}
+.drive-banner{display:none;max-width:900px;margin:0 auto 10px;padding:10px 16px;border-radius:12px;text-align:center;cursor:pointer;font-size:.85rem;font-weight:700;background:rgba(66,133,244,.18);color:#a8c7fa;border:1px solid rgba(66,133,244,.4);}
+.drive-banner.show{display:block;}
+/* ══ TERRITORIES (estilos compartidos) ══ */
 .terr-toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;}
 .terr-card{
   background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
@@ -290,7 +321,7 @@ td.obs-col{padding:5px !important;background:#fffdf5 !important;}
   *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;color-adjust:exact !important;}
   html,body{margin:0;padding:0;background:white !important;width:100%;height:auto;}
   .toolbar,.drive-status,.theme-bar,.tabs,.tab-panel:not(#tab-programa),
-  .col-act,.act-col,.done-col,.done-col-th,.obs-col,.obs-col-th,.done-summary,#semanaModal,#terrModal,#progModal,
+  .col-act,.act-col,.done-col,.done-col-th,.obs-col,.obs-col-th,.done-summary,#semanaModal,#terrModal,#progModal,.drive-banner,
   .zoom-ctrl,.viewer-alert-banner{display:none !important;}
 
   body{display:block !important;align-items:unset !important;}
@@ -344,18 +375,17 @@ td.obs-col{padding:5px !important;background:#fffdf5 !important;}
   <button class="btn btn-drive-save" onclick="driveGuardar()">☁️ Guardar en Drive</button>
   <button class="btn btn-drive" onclick="driveCargar()">☁️ Cargar desde Drive</button>
   <button class="btn" style="background:rgba(224,195,74,.18);color:var(--gold);border:1px solid rgba(224,195,74,.3)" onclick="openSemanaModal()">📅 Nueva semana</button>
-  <button class="btn" style="background:rgba(66,133,244,.2);color:#8ab4f8;border:1px solid rgba(66,133,244,.35)" onclick="syncTerrToMapa()" title="Enviar territorios asignados al mapa">🗺️ Enviar programa al mapa de territorios</button>
   <button class="btn" id="btnAviso" style="background:rgba(224,195,74,.18);color:var(--gold);border:1px solid rgba(224,195,74,.3)" onclick="toggleAviso()" title="Mostrar u ocultar el aviso del nuevo horario en el programa">📢 Aviso: Sí</button>
 </div>
 <div class="drive-status" id="driveStatus"></div>
+<div class="drive-banner" id="driveBanner" onclick="driveConectarManual()">🔗 Toca aquí (o en cualquier parte) para conectar con Google Drive</div>
 
 
 <!-- Tab navigation -->
 <div class="tabs">
   <button class="tab-btn active" id="tbPrograma" onclick="switchTab('programa',this)">📋 Programa</button>
-  <button class="tab-btn" id="tbHistorial" onclick="switchTab('historial',this)">📊 Historial</button>
+  <button class="tab-btn" id="tbTerritorios" onclick="switchTab('territorios',this)">🗂️ Territorios</button>
   <button class="tab-btn" id="tbProgramas" onclick="switchTab('programas',this)">📅 Programas anteriores</button>
-  <a href="https://wladimirlopezh-ctrl.github.io/losmuermos/" target="_blank" rel="noopener" class="tab-btn" style="background:rgba(74,96,128,.2);color:#c8d8e8;border-color:rgba(74,96,128,.35);text-decoration:none;display:inline-flex;align-items:center;">🗺️ Mapa Territorios ↗</a>
 </div>
 
 <!-- TAB: Programa -->
@@ -422,19 +452,26 @@ td.obs-col{padding:5px !important;background:#fffdf5 !important;}
   </div>
 </div>
 
-<!-- TAB: Historial -->
-<div class="tab-panel" id="tab-historial">
+<!-- TAB: Territorios (registro S-13) -->
+<div class="tab-panel" id="tab-territorios">
   <div class="hist-tab-wrap">
     <div class="hist-tab-head">
       <div>
-        <div class="hist-tab-title">📊 Historial de territorios</div>
-        <div class="hist-tab-sub">Menos trabajados en los últimos 2 meses — según los programas semanales archivados</div>
+        <div class="hist-tab-title">🗂️ Territorios — qué falta por trabajar</div>
+        <div class="hist-tab-sub" id="regEstado">Registro de asignaciones (S-13)</div>
       </div>
-      <button class="btn" style="background:rgba(167,139,250,.15);color:#a78bfa;border:1px solid rgba(167,139,250,.3);font-size:.72rem" onclick="renderHistorial()">🔄 Actualizar</button>
+      <div class="reg-acciones">
+        <button class="btn" style="background:rgba(224,195,74,.18);color:var(--gold);border:1px solid rgba(224,195,74,.3);font-size:.72rem" onclick="regAbrirModal()">＋ Registrar</button>
+        <button class="btn" style="background:rgba(74,96,128,.25);color:#c8d8e8;border:1px solid rgba(74,96,128,.45);font-size:.72rem" onclick="descargarS13()">📄 Descargar S-13 (Word)</button>
+      </div>
     </div>
-    <div id="histBody"><div class="hist-empty">Abre esta pestaña para cargar los datos.</div></div>
+    <div class="reg-seg">
+      <button class="active" data-tipo="urbano" onclick="regVer('urbano')">🏘️ Urbanos (1–33)</button>
+      <button data-tipo="rural" onclick="regVer('rural')">🌾 Rurales (34–80)</button>
+    </div>
+    <div id="regBody" style="padding:6px 16px 16px"></div>
   </div>
-</div><!-- /tab-historial -->
+</div><!-- /tab-territorios -->
 
 <!-- MODAL: Nueva semana -->
 <div id="semanaModal">
@@ -469,55 +506,18 @@ td.obs-col{padding:5px !important;background:#fffdf5 !important;}
   </div>
 </div>
 
-<!-- Territory Modal -->
+<!-- Modal: registro de territorio -->
 <div id="terrModal">
   <div class="terr-modal-box">
-    <h3 id="terrModalTitle">➕ Asignar territorio</h3>
-    <div class="tfg">
-      <label>Territorio N°</label>
-      <select id="tm-num">
-        <option value="">— Seleccionar —</option>
-      </select>
-    </div>
-    <div class="tfg">
-      <label>Manzana (opcional, dejar vacío para todo el territorio)</label>
-      <input id="tm-manzana" placeholder="Ej: A  o  A, B, C"/>
-    </div>
-    <div class="tfg">
-      <label>Encargado / Publicador</label>
-      <input id="tm-encargado" placeholder="Nombre del publicador"/>
-    </div>
-    <div class="tfg">
-      <label>Modalidad</label>
-      <select id="tm-modalidad">
-        <option value="Casa en casa">Casa en casa</option>
-        <option value="Informal / testimonio">Informal / testimonio</option>
-        <option value="Ambas">Ambas</option>
-      </select>
-    </div>
-    <div class="tfg">
-      <label>Fecha de asignación</label>
-      <input type="date" id="tm-fecha-asig"/>
-    </div>
-    <div class="tfg">
-      <label>Fecha de devolución / completado (opcional)</label>
-      <input type="date" id="tm-fecha-dev"/>
-    </div>
-    <div class="tfg">
-      <label>Estado</label>
-      <select id="tm-estado">
-        <option value="asignado">🟡 Asignado</option>
-        <option value="completado">✅ Completado</option>
-        <option value="disponible">🟢 Disponible</option>
-      </select>
-    </div>
-    <div class="tfg">
-      <label>Observación (opcional)</label>
-      <input id="tm-obs" placeholder="Ej: Pendiente zona norte"/>
-    </div>
+    <h3 id="regModalTitle">➕ Registrar territorio</h3>
+    <div class="tfg"><label>Territorio</label><select id="rm-terr"></select></div>
+    <div class="tfg"><label>Asignado a</label><input id="rm-enc" list="rm-encs" placeholder="Nombre del encargado"/><datalist id="rm-encs"></datalist></div>
+    <div class="tfg"><label>Fecha en que se asignó</label><input type="date" id="rm-asig"/></div>
+    <div class="tfg"><label>Fecha en que se completó (vacío si sigue en curso)</label><input type="date" id="rm-comp"/></div>
+    <div class="tfg"><label>Observación (opcional)</label><input id="rm-obs" placeholder="Ej: falta manzana C"/></div>
     <div class="terr-modal-btns">
       <button class="btn-sm" onclick="closeTerrModal()" style="background:#444;color:#fff">Cancelar</button>
-      <button class="btn-sm" id="terrModalSaveBtn" onclick="saveTerrEntry()" style="background:var(--gold);color:#1a1a1c;font-weight:700">Guardar</button>
+      <button class="btn-sm" onclick="regGuardarModal()" style="background:var(--gold);color:#1a1a1c;font-weight:700">Guardar</button>
     </div>
   </div>
 </div>
@@ -531,22 +531,61 @@ const GD_CLIENT_ID='37570589520-be4u3m56ittdn7ttcl4brv46s4peaomo.apps.googleuser
 const GD_FOLDER_ID='1q86oWSGE9ZBk4LKE3GqDg4R8s-0walEj';
 const GD_SCOPES='https://www.googleapis.com/auth/drive.file';
 const GD_FILE_PROG='programa_predicacion.json';
-const GD_FILE_TERR='territorios_los_muermos.json'; // archivo compartido con el mapa
 let gdToken=null;
 
 function driveSetStatus(msg,color='#888'){const el=document.getElementById('driveStatus');if(el){el.textContent=msg;el.style.color=color;}}
 
-function gdEnsureToken(cb){
-  if(gdToken){cb();return;}
-  const client=google.accounts.oauth2.initTokenClient({
+let gdTokenExp=0,gdClient=null,gdPendientes=[],gdSolicitando=false;
+function gdInitClient(){
+  if(gdClient)return gdClient;
+  if(!(window.google&&google.accounts&&google.accounts.oauth2))return null;
+  gdClient=google.accounts.oauth2.initTokenClient({
     client_id:GD_CLIENT_ID,scope:GD_SCOPES,
     callback:(resp)=>{
-      if(resp.error){driveSetStatus('❌ Error de autenticación: '+resp.error,'#e57373');return;}
-      gdToken=resp.access_token;cb();
-    }
+      gdSolicitando=false;
+      if(resp.error){driveSetStatus('❌ Error de autenticación: '+resp.error,'#e57373');gdPendientes=[];driveMostrarBanner();return;}
+      gdToken=resp.access_token;gdTokenExp=Date.now()+((parseInt(resp.expires_in)||3600)-120)*1000;
+      try{localStorage.setItem('lm_drive_ok','1');}catch(e){}
+      driveOcultarBanner();
+      const cbs=gdPendientes;gdPendientes=[];cbs.forEach(f=>{try{f();}catch(e){console.error(e);}});
+    },
+    error_callback:()=>{gdSolicitando=false;gdPendientes=[];driveMostrarBanner();}
   });
-  client.requestAccessToken();
+  return gdClient;
 }
+function gdEnsureToken(cb){
+  if(gdToken&&Date.now()<gdTokenExp){cb();return;}
+  const c=gdInitClient();
+  if(!c){toast('⏳ Cargando Google… intenta de nuevo en un momento');return;}
+  gdPendientes.push(cb);
+  if(gdSolicitando)return;
+  gdSolicitando=true;
+  let ok=false;try{ok=!!localStorage.getItem('lm_drive_ok');}catch(e){}
+  c.requestAccessToken({prompt:ok?'':'consent'});
+}
+// Conexión automática al abrir la página. Si el navegador bloquea la ventana de Google,
+// aparece un aviso y basta con tocar cualquier parte de la página.
+let driveConectado=false;
+function driveAlConectar(){
+  if(driveConectado)return;driveConectado=true;
+  driveSetStatus('☁️ Conectado con Google Drive','#81c995');
+  regCargarDrive();
+  driveCargarSiMasNuevo();
+}
+function driveAutoConectar(intentos=0){
+  if(!gdInitClient()){if(intentos<60)setTimeout(()=>driveAutoConectar(intentos+1),250);else driveMostrarBanner();return;}
+  driveSetStatus('⏳ Conectando con Google Drive…','#e0c34a');
+  gdEnsureToken(driveAlConectar);
+}
+function driveConectarManual(){gdEnsureToken(driveAlConectar);}
+function driveMostrarBanner(){
+  if(driveConectado)return;
+  document.getElementById('driveBanner')?.classList.add('show');
+  driveSetStatus('🔌 Sin conexión con Drive','#e0c34a');
+  document.addEventListener('pointerdown',driveConectarPorToque,{once:true,capture:true});
+}
+function driveConectarPorToque(e){if(!driveConectado&&!e.target.closest('#driveBanner'))driveConectarManual();}
+function driveOcultarBanner(){document.getElementById('driveBanner')?.classList.remove('show');}
 
 async function gdFindFile(name){
   // Busca en la carpeta configurada primero
@@ -612,267 +651,32 @@ async function driveCargar(){
     try{
       const data=await gdLoadFile(GD_FILE_PROG);
       if(!data||!data.rows)throw new Error('Archivo no encontrado o formato inválido');
-      if(data.titulo)document.getElementById('titulo').innerText=data.titulo;
-      if(data.subtitulo)document.getElementById('subtitulo').innerText=data.subtitulo;
-      render(data.rows);
-      restoreEstilo(data);
-      saveLocal();
+      aplicarProgramaDrive(data);
       driveSetStatus(`✅ Cargado — ${new Date().toLocaleTimeString()}`,'#81c995');
       toast('✅ Programa cargado desde Drive');
     }catch(e){driveSetStatus('⚠️ '+e.message,'#e0c34a');}
   });
 }
 
-// ── Sincronizar territorios → Mapa ──
-// Convierte TERR_DB (historial) al formato del mapa (DB indexado por número)
-function terrDBToMapFormat(){
-  const map={};
-  // Ordenar por fecha de asignación para quedarse con la entrada más reciente por territorio
-  const sorted=[...TERR_DB].sort((a,b)=>new Date(b.fechaAsig||0)-new Date(a.fechaAsig||0));
-  sorted.forEach(e=>{
-    const n=parseInt(e.terrNum);
-    if(!n)return;
-    if(!map[n]){
-      map[n]={
-        encargado:e.encargado||'',
-        modalidad:e.modalidad||'Casa en casa',
-        fechaAsig:e.fechaAsig||'',
-        fechaDev:e.fechaDev||'',
-        estado:e.estado||'asignado',
-        manzana:e.manzana||'',
-        obs:e.obs||'',
-        monthsWorked:{}
-      };
-    }
-  });
-  return map;
+function aplicarProgramaDrive(data){
+  if(data.titulo)document.getElementById('titulo').innerText=data.titulo;
+  if(data.subtitulo)document.getElementById('subtitulo').innerText=data.subtitulo;
+  render(data.rows);
+  renderAviso();
+  saveLocal();
 }
-
-// Lee filas del programa semanal y extrae asignaciones de territorios
-function rowsToMapFormat(){
-  const rows=getRows();
-  const map={};
-  const today=new Date().toISOString().slice(0,10);
-  rows.forEach(r=>{
-    if(!r.ter||!r.enc)return;
-    const esContinuacion=/cont\.|continuaci[oó]n/i.test(r.ter);
-    const matches=r.ter.match(/\d+/g);
-    if(!matches)return;
-    matches.forEach(num=>{
-      const n=parseInt(num);
-      if(!n||n>33)return;
-      if(!map[n]){
-        const enc=r.enc.replace(/\n.*$/,'').replace(/Grupos?\s+\d+.*?:\s*/i,'').trim();
-        map[n]={
-          encargado:enc,
-          modalidad:'Casa en casa',
-          // Si es continuación, no asignamos fecha nueva (el mapa conservará la original)
-          fechaAsig:esContinuacion?null:today,
-          fechaDev:'',
-          estado:'asignado',
-          manzana:'',
-          obs:esContinuacion?'Continuación de semana anterior':'',
-          monthsWorked:{},
-          _esContinuacion:esContinuacion
-        };
-      }
-    });
-  });
-  return map;
+// Al conectar: si el programa en Drive es más nuevo que el de este equipo, se carga solo
+async function driveCargarSiMasNuevo(){
+  try{
+    const f=await gdFindFile(GD_FILE_PROG);if(!f)return;
+    const localTs=parseInt(localStorage.getItem('lm_local_ts')||'0');
+    if(editing||new Date(f.modifiedTime).getTime()<=localTs)return;
+    const data=await gdLoadFile(GD_FILE_PROG);
+    if(!data||!data.rows)return;
+    aplicarProgramaDrive(data);
+    toast('☁️ Programa actualizado desde Drive');
+  }catch(e){console.warn('[Drive] programa',e);}
 }
-
-// Convierte formato mapa → entradas TERR_DB (para importar al programa)
-function mapFormatToTerrDB(mapDB){
-  const entries=[];
-  Object.entries(mapDB).forEach(([n,d])=>{
-    if(!d||(!d.encargado&&!d.fechaAsig))return;
-    entries.push({
-      id:'sync_'+n+'_'+Date.now(),
-      terrNum:parseInt(n),
-      manzana:d.manzana||'',
-      encargado:d.encargado||'',
-      modalidad:d.modalidad||'Casa en casa',
-      fechaAsig:d.fechaAsig||'',
-      fechaDev:d.fechaDev||'',
-      estado:d.estado||'asignado',
-      obs:d.obs||''
-    });
-  });
-  return entries;
-}
-
-// Extrae territorios rurales de las filas del programa (los que tienen 'Rural' en el campo ter)
-function rowsToRuralFormat(){
-  const rows=getRows();
-  const rurales=[];
-  const today=new Date().toISOString().slice(0,10);
-  rows.forEach(r=>{
-    if(!r.ter||!r.enc)return;
-    if(!r.ter.toLowerCase().includes('rural'))return;
-    const nombre=r.ter.replace(/pred[^:]*rural[^:]*/i,'').replace(':','').trim()||r.ter.trim();
-    const enc=r.enc.split('\n')[0].replace(/Grupos?\s+\d+[^:]*:\s*/i,'').trim();
-    if(!nombre||!enc)return;
-    rurales.push({nombre,enc,asig:today});
-  });
-  return rurales;
-}
-
-async function syncTerrToMapa(){
-  gdEnsureToken(async()=>{
-    driveSetStatus('⏳ Sincronizando territorios con el mapa...','#e0c34a');
-    try{
-      // Paso 1: poblar TERR_DB desde las filas del programa semanal
-      const fromRows=rowsToMapFormat();
-      Object.entries(fromRows).forEach(([n,d])=>{
-        const num=parseInt(n);
-        const existe=TERR_DB.findIndex(x=>parseInt(x.terrNum)===num&&x.estado!=='completado');
-        if(existe>=0){
-          // Actualizar encargado, mantener fecha original si es continuación
-          TERR_DB[existe].encargado=d.encargado||TERR_DB[existe].encargado;
-          if(!d._esContinuacion&&d.fechaAsig)TERR_DB[existe].fechaAsig=d.fechaAsig;
-          TERR_DB[existe].estado='asignado';
-          if(d.obs)TERR_DB[existe].obs=d.obs;
-        }else{
-          TERR_DB.push({
-            id:'prog_'+num+'_'+Date.now(),
-            terrNum:num,
-            manzana:d.manzana||'',
-            encargado:d.encargado||'',
-            modalidad:d.modalidad||'Casa en casa',
-            fechaAsig:d.fechaAsig||new Date().toISOString().slice(0,10),
-            fechaDev:'',
-            estado:'asignado',
-            obs:d.obs||''
-          });
-        }
-      });
-      saveTerr();
-      // renderTerr() omitido — tab territorios no disponible en esta vista
-
-      // Paso 2: leer mapa actual desde Drive
-      let mapaRaw={};
-      try{const existing=await gdLoadFile(GD_FILE_TERR);if(existing)mapaRaw=existing;}catch(e){}
-
-      // El mapa guarda en formato fullBackup: {db:{...}, camps:[], pins:{}, rural:[]}
-      // Detectar formato y extraer el db correctamente
-      const esFormatoCompleto=mapaRaw&&mapaRaw.db&&typeof mapaRaw.db==='object';
-      let mapaDB=esFormatoCompleto?{...mapaRaw.db}:(mapaRaw||{});
-      const mapaExtra=esFormatoCompleto?{camps:mapaRaw.camps||[],pins:mapaRaw.pins||{},activeCampId:mapaRaw.activeCampId||null,rural:mapaRaw.rural||[]}:{camps:[],pins:{},activeCampId:null,rural:[]};
-
-      // Fuente 1: pestaña Territorios (TERR_DB, ya actualizada arriba)
-      const fromTerrDB=terrDBToMapFormat();
-      // Fuente 2: filas del programa semanal (para _esContinuacion)
-      const fromRowsMapa=rowsToMapFormat();
-
-      // Mezclar: TERR_DB tiene prioridad
-      const merged={...fromRowsMapa,...fromTerrDB};
-
-      Object.entries(merged).forEach(([n,d])=>{
-        // Si el territorio no existe en el mapa, crearlo desde cero
-        if(!mapaDB[n])mapaDB[n]={};
-
-        // SIEMPRE preservar estos campos — nunca sobrescribir
-        const historialExistente=mapaDB[n].historial||[];
-        const monthsWorkedExistente=mapaDB[n].monthsWorked||{};
-        const mzPendientesExistente=mapaDB[n].mzPendientes||[];
-
-        // Detectar si es una nueva asignación (encargado distinto al actual)
-        const encActual=mapaDB[n].encargado||'';
-        const encNuevo=d.encargado||'';
-        const esContinuacion=d._esContinuacion||
-          (encNuevo&&encActual&&encNuevo.toLowerCase()===encActual.toLowerCase());
-
-        // Solo actualizar encargado y fechaAsig si es nueva asignación
-        if(encNuevo){
-          mapaDB[n].encargado=encNuevo;
-        }
-        if(!esContinuacion&&d.fechaAsig){
-          mapaDB[n].fechaAsig=d.fechaAsig;
-        } else if(!mapaDB[n].fechaAsig&&d.fechaAsig){
-          mapaDB[n].fechaAsig=d.fechaAsig;
-        }
-
-        // Solo actualizar estado si el mapa no tiene estado aún,
-        // NUNCA sobreescribir 'completado' ni 'disponible' con 'asignado'
-        const estadoActualMapa=mapaDB[n].estado||'';
-        if(!estadoActualMapa){
-          mapaDB[n].estado=d.estado||'asignado';
-        } else if(estadoActualMapa!=='completado'&&estadoActualMapa!=='disponible'){
-          mapaDB[n].estado=d.estado||estadoActualMapa;
-        }
-        // Si está 'completado' o 'disponible' en el mapa → no tocar
-
-        // Actualizar campos secundarios solo si no existen
-        if(!mapaDB[n].modalidad)mapaDB[n].modalidad=d.modalidad||'Casa en casa';
-        if(!mapaDB[n].manzana&&d.manzana)mapaDB[n].manzana=d.manzana;
-        if(!mapaDB[n].obs&&d.obs)mapaDB[n].obs=d.obs;
-        if(!mapaDB[n].fechaDev&&d.fechaDev)mapaDB[n].fechaDev=d.fechaDev;
-
-        // RESTAURAR siempre los campos preservados
-        mapaDB[n].historial=historialExistente;
-        mapaDB[n].monthsWorked=monthsWorkedExistente;
-        mapaDB[n].mzPendientes=mzPendientesExistente;
-      });
-
-      // Paso 3: incluir territorios rurales detectados en las filas
-      const ruralesNuevos=rowsToRuralFormat();
-      const ruralExistente=Array.isArray(mapaExtra.rural)&&mapaExtra.rural.length?mapaExtra.rural
-        :(Array.isArray(mapaDB._rural)?mapaDB._rural:[]);
-      let ruralAgregados=0;
-      ruralesNuevos.forEach(r=>{
-        const yaExiste=ruralExistente.some(x=>x.nombre.toLowerCase()===r.nombre.toLowerCase());
-        if(!yaExiste){
-          ruralExistente.push({id:'r'+Date.now()+'_'+Math.random().toString(36).slice(2,6),nombre:r.nombre,enc:r.enc,asig:r.asig,comp:'',obs:'Importado desde programa de predicación'});
-          ruralAgregados++;
-        }
-      });
-
-      // Guardar en el mismo formato que usa el mapa (fullBackup)
-      const savePayload=esFormatoCompleto
-        ?{db:mapaDB, camps:mapaExtra.camps, activeCampId:mapaExtra.activeCampId, pins:mapaExtra.pins, rural:ruralExistente}
-        :{...mapaDB, _rural:ruralExistente};
-
-      const count=Object.keys(merged).length;
-      await gdSaveFile(GD_FILE_TERR,JSON.stringify(savePayload,null,2));
-
-      // Escribir en localStorage para sincronización inmediata con el mapa
-      try{localStorage.setItem('lm_t4',JSON.stringify(mapaDB));}catch(e){}
-      if(ruralExistente.length){
-        try{localStorage.setItem('lm_rural',JSON.stringify(ruralExistente));}catch(e){}
-      }
-
-      const ruralMsg=ruralAgregados>0?` · ${ruralAgregados} rural${ruralAgregados>1?'es':''} nuevo${ruralAgregados>1?'s':''}` :'';
-      driveSetStatus(`✅ ${count} territorios sincronizados${ruralMsg} — ${new Date().toLocaleTimeString()}`,'#81c995');
-      toast(`🗺️ ${count} territorios enviados — abriendo mapa…`);
-
-      // Abrir el mapa en nueva pestaña para visualizar y guardar desde Drive
-      setTimeout(()=>window.open('https://wladimirlopezh-ctrl.github.io/losmuermos/','_blank'),1200);
-    }catch(e){driveSetStatus('❌ Error: '+e.message,'#e57373');toast('❌ Error al sincronizar');}
-  });
-}
-
-async function syncTerrFromMapa(){
-  gdEnsureToken(async()=>{
-    driveSetStatus('⏳ Cargando territorios desde el mapa...','#e0c34a');
-    try{
-      const mapaDB=await gdLoadFile(GD_FILE_TERR);
-      if(!mapaDB)throw new Error('No se encontró archivo del mapa en Drive');
-      const nuevas=mapFormatToTerrDB(mapaDB);
-      // Mezclar: no borrar historial existente, solo actualizar/agregar
-      nuevas.forEach(e=>{
-        const idx=TERR_DB.findIndex(x=>parseInt(x.terrNum)===parseInt(e.terrNum)&&x.estado!=='completado');
-        if(idx>=0){TERR_DB[idx].encargado=e.encargado;TERR_DB[idx].fechaAsig=e.fechaAsig;}
-        else TERR_DB.push(e);
-      });
-      saveTerr();
-      // renderTerr() omitido — tab territorios no disponible en esta vista
-      driveSetStatus(`✅ Territorios cargados desde mapa — ${new Date().toLocaleTimeString()}`,'#81c995');
-      toast('🗺️ Territorios cargados desde el mapa');
-    }catch(e){driveSetStatus('❌ Error: '+e.message,'#e57373');toast('❌ Error al cargar desde mapa');}
-  });
-}
-
-const APPS_SCRIPT_URL=''; // Mantenido por compatibilidad, ya no se usa
 
 const defaultRows=[
   {dia:"Lunes\n21",     hora:"10:00",enc:"Edgardo Salcedo",               lugar:"Salón del Reino",        ter:"Predicación en las calles y carritos"},
@@ -1134,7 +938,9 @@ function saveLocal(){
       fuenteId:currentFont.id
     };
     localStorage.setItem('progDB',JSON.stringify(data));
+    localStorage.setItem('lm_local_ts',String(Date.now()));
   }catch(e){}
+  try{regDesdePrograma();}catch(e){}
 }
 function loadLocal(){
   try{
@@ -1668,92 +1474,6 @@ function generarSemana(){
   toast(`✅ Semana ${dIni}–${dFin} de ${mesIni} generada${primerDomingo?' · domingo por grupos':''}`);
 }
 
-// ── HISTORIAL TERRITORIOS ──
-function extraerTerritoriosDeTexto(ter){
-  if(!ter)return[];
-  const out=new Set();
-  const re=/Territorios?\s*([\d\s,y]+)/gi;
-  let m;
-  while((m=re.exec(ter))){
-    const nums=m[1].match(/\d+/g);
-    if(nums)nums.forEach(n=>{const v=parseInt(n);if(v>=1&&v<=33)out.add(v);});
-  }
-  return[...out];
-}
-
-function parseGuardadoEn(s){
-  const meses={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,oct:9,nov:10,dic:11};
-  const m=(s||'').match(/(\d{1,2})\s+(\w{3})\.?\s+(\d{4})/i);
-  if(!m)return NaN;
-  const mes=meses[m[2].toLowerCase().slice(0,3)];
-  if(mes===undefined)return NaN;
-  return new Date(parseInt(m[3]),mes,parseInt(m[1]),12).getTime();
-}
-
-async function renderHistorial(){
-  const el=document.getElementById('histBody');
-  el.innerHTML='<div class="hist-empty">⏳ Leyendo programas semanales archivados…</div>';
-  try{await cargarHistorialDrive();}catch(e){}
-  if(!PROG_HIST.length){
-    el.innerHTML='<div class="hist-empty">⚠️ No hay programas archivados todavía.<br>Ve a la pestaña "Programas anteriores" y archiva al menos una semana con <strong>💾 Archivar semana actual</strong>.</div>';
-    return;
-  }
-  const ahora=Date.now();
-  const dosMesesMs=60*24*3600*1000;
-
-  const info={};
-  for(let n=1;n<=33;n++)info[n]={n,asig2m:0,ultima:null,subtitulo:'',encargado:'',done:null};
-
-  PROG_HIST.forEach(p=>{
-    const ts=parseGuardadoEn(p.guardadoEn);
-    (p.rows||[]).forEach(r=>{
-      extraerTerritoriosDeTexto(r.ter).forEach(n=>{
-        const d=info[n];
-        if(!isNaN(ts)&&(!d.ultima||ts>d.ultima)){
-          d.ultima=ts;
-          d.subtitulo=p.subtitulo;
-          d.encargado=(r.enc||'').split('\n')[0];
-          d.done=(typeof r.done==='boolean')?r.done:null;
-        }
-        if(!isNaN(ts)&&(ahora-ts)<=dosMesesMs)d.asig2m++;
-      });
-    });
-  });
-
-  const resultados=Object.values(info);
-  resultados.sort((a,b)=>{
-    if(a.asig2m!==b.asig2m)return a.asig2m-b.asig2m;
-    return(a.ultima||0)-(b.ultima||0);
-  });
-
-  const fdCorta=ts=>ts?new Date(ts).toLocaleDateString('es-CL',{day:'2-digit',month:'short'}):'—';
-  const maxAsig=Math.max(...resultados.map(r=>r.asig2m),1);
-  const nunca=resultados.filter(r=>r.asig2m===0);
-  const pocos=resultados.filter(r=>r.asig2m>0&&r.asig2m<3);
-
-  let html='';
-  const mkRow=(r,i,color)=>{
-    const doneTag=r.done===true?' ✅':r.done===false?' ⏳':'';
-    return`<div class="hist-row">
-    <div class="hist-rank" style="background:${color==='red'?'rgba(239,68,68,.15)':'rgba(251,191,36,.15)'};color:${color==='red'?'#ef4444':'#fbbf24'}">${i+1}</div>
-    <div class="hist-ter-num">${r.n}</div>
-    <div class="hist-info">
-      <div class="hist-ter-name">Territorio ${r.n}${r.encargado?' · '+r.encargado:''}${doneTag}</div>
-      <div class="hist-ter-sub">Última semana: ${r.subtitulo||'—'} · ${fdCorta(r.ultima)}</div>
-    </div>
-    <div class="hist-bar-wrap">
-      <div style="font-size:.6rem;color:#666;text-align:right">${r.asig2m} vez${r.asig2m!==1?'es':''}</div>
-      <div class="hist-bar-bg"><div class="hist-bar-fill" style="width:${Math.round(r.asig2m/maxAsig*100)}%;background:${color==='red'?'#ef4444':'#f59e0b'}"></div></div>
-    </div>
-  </div>`;
-  };
-
-  if(nunca.length){html+=`<div class="hist-section-title">🔴 Sin registro en 2 meses (${nunca.length})</div>`;nunca.forEach((r,i)=>html+=mkRow(r,i,'red'));}
-  if(pocos.length){html+=`<div class="hist-section-title" style="margin-top:12px">🟡 Pocos registros — 1 a 2 veces (${pocos.length})</div>`;pocos.forEach((r,i)=>html+=mkRow(r,i,'yellow'));}
-  if(!nunca.length&&!pocos.length)html='<div class="hist-empty">✅ Todos los territorios tienen al menos 3 registros en los últimos 2 meses.</div>';
-  el.innerHTML=html;
-}
-
 // ── INIT ──
 // ══════════════════════════════════════════════
 //  TAB SYSTEM
@@ -1763,246 +1483,354 @@ function switchTab(id, btn){
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('tab-'+id).classList.add('active');
   btn.classList.add('active');
-  if(id==='historial') renderHistorial();
+  if(id==='territorios') renderRegistro();
   if(id==='programas') renderProgHist();
 }
 
 // ══════════════════════════════════════════════
-//  TERRITORIES DATA
+//  REGISTRO DE TERRITORIOS (S-13)
+//  Reemplaza el antiguo Historial y el envío al Mapa.
+//  Datos en Drive: registro_territorios.json (se crea solo la primera vez).
+//  Se conecta con el programa: cada territorio del programa queda asignado
+//  en la fecha de su día; al marcar "Hecho" queda completado esa fecha.
+//  Si no se marca y se repite la semana siguiente, sigue abierto.
 // ══════════════════════════════════════════════
-// Manzanas per territory from the map
-const TERR_MANZANAS={
-  1:['A','B'], 2:['A','B'], 3:['A','B'], 4:['A','B','C','D'],
-  5:['A','B','C','D'], 6:['A','B','C','D'], 7:['A','B','C','D','E','F','G'],
-  8:['A','B','C','D','E','F'], 9:['A','B','C','D','E','F','G'],
-  10:['A','B','C','D','E','F','G'], 11:['A','B','C','D'],
-  12:['A','B','C','D'], 13:['A','B','C','D'],
-  14:['A','B'], 15:['A'], 16:['A','B','C','D'],
-  17:['A','B','C','D','E','F','G','H','I','J','K'],
-  18:['A','B','C','D','E','F'], 19:['A','B','C','D'],
-  20:['A','B','C','D'], 21:['A','B'],
-  22:['A','B','C','D','E','F'], 23:['A'],
-  24:['A','B','C'], 25:['A'],
-  26:['A'], 27:['A'],
-  28:['A','B','C','D'],
-  29:['A','B','C','D'],
-  30:['A','B','C','D'],
-  31:['A','B','C','D','E','F','G','H','I'],
-  32:['A','B','C','D','E','F'],
-  33:['A','B']
-};
+const GD_FILE_REG='registro_territorios.json';
+const REGISTRO_SEMILLA={"version":1,"actualizado":"2026-12-21T00:00:00","territorios":{"1":{"nombre":"","tipo":"urbano"},"2":{"nombre":"","tipo":"urbano"},"3":{"nombre":"","tipo":"urbano"},"4":{"nombre":"","tipo":"urbano"},"5":{"nombre":"","tipo":"urbano"},"6":{"nombre":"","tipo":"urbano"},"7":{"nombre":"","tipo":"urbano"},"8":{"nombre":"","tipo":"urbano"},"9":{"nombre":"","tipo":"urbano"},"10":{"nombre":"","tipo":"urbano"},"11":{"nombre":"","tipo":"urbano"},"12":{"nombre":"","tipo":"urbano"},"13":{"nombre":"","tipo":"urbano"},"14":{"nombre":"","tipo":"urbano"},"15":{"nombre":"","tipo":"urbano"},"16":{"nombre":"","tipo":"urbano"},"17":{"nombre":"","tipo":"urbano"},"18":{"nombre":"","tipo":"urbano"},"19":{"nombre":"","tipo":"urbano"},"20":{"nombre":"","tipo":"urbano"},"21":{"nombre":"","tipo":"urbano"},"22":{"nombre":"","tipo":"urbano"},"23":{"nombre":"","tipo":"urbano"},"24":{"nombre":"","tipo":"urbano"},"25":{"nombre":"","tipo":"urbano"},"26":{"nombre":"","tipo":"urbano"},"27":{"nombre":"","tipo":"urbano"},"28":{"nombre":"","tipo":"urbano"},"29":{"nombre":"","tipo":"urbano"},"30":{"nombre":"","tipo":"urbano"},"31":{"nombre":"","tipo":"urbano"},"32":{"nombre":"","tipo":"urbano"},"33":{"nombre":"","tipo":"urbano"},"34":{"nombre":"Prolongación Poseck","tipo":"rural"},"35":{"nombre":"10 Parcelas","tipo":"rural"},"36":{"nombre":"Elías Huaquín","tipo":"rural"},"37":{"nombre":"Camino a Cañitas","tipo":"rural"},"38":{"nombre":"Callejon Tellez y Ascencio","tipo":"rural"},"39":{"nombre":"Cañitas","tipo":"rural"},"40":{"nombre":"Las Nalcas","tipo":"rural"},"41":{"nombre":"Río Frío","tipo":"rural"},"42":{"nombre":"Camino a Nva Braunau","tipo":"rural"},"43":{"nombre":"El Torreón","tipo":"rural"},"44":{"nombre":"La Paloma","tipo":"rural"},"45":{"nombre":"Camino a Puerto Montt (Las Araucarias)","tipo":"rural"},"46":{"nombre":"Camino a Puerto Montt (Santa Amanda)","tipo":"rural"},"47":{"nombre":"Planchado Los Indios","tipo":"rural"},"48":{"nombre":"Santa Amanda","tipo":"rural"},"49":{"nombre":"Paraguay Chico","tipo":"rural"},"50":{"nombre":"Ostiones","tipo":"rural"},"52":{"nombre":"Camino la Pasada","tipo":"rural"},"53":{"nombre":"Punta de Rieles","tipo":"rural"},"54":{"nombre":"Quilahuen","tipo":"rural"},"55":{"nombre":"El Canelo y Chelles","tipo":"rural"},"56":{"nombre":"Camino Piedra Blanca","tipo":"rural"},"57":{"nombre":"Cuesta la Vaca","tipo":"rural"},"58":{"nombre":"Potrero del Norte","tipo":"rural"},"59":{"nombre":"Cumbre Alta","tipo":"rural"},"60":{"nombre":"Boquinegro","tipo":"rural"},"61":{"nombre":"La Granja","tipo":"rural"},"62":{"nombre":"La Maquina","tipo":"rural"},"63":{"nombre":"Cululil","tipo":"rural"},"64":{"nombre":"Piedra Blanca","tipo":"rural"},"65":{"nombre":"El Roble","tipo":"rural"},"66":{"nombre":"Camino a Chaquihuan","tipo":"rural"},"67":{"nombre":"Camino a Caracol","tipo":"rural"},"68":{"nombre":"Millaray","tipo":"rural"},"69":{"nombre":"San Carlos","tipo":"rural"},"70":{"nombre":"El Meli","tipo":"rural"},"71":{"nombre":"Huracanes","tipo":"rural"},"72":{"nombre":"La Colonia","tipo":"rural"},"73":{"nombre":"Los Piques","tipo":"rural"},"74":{"nombre":"Camino Central","tipo":"rural"},"75":{"nombre":"Rincon Anima","tipo":"rural"},"76":{"nombre":"Las Vegas","tipo":"rural"},"77":{"nombre":"Sector Loaiza","tipo":"rural"},"78":{"nombre":"Yerbas Buenas","tipo":"rural"},"79":{"nombre":"Llico","tipo":"rural"},"80":{"nombre":"Hua Huar","tipo":"rural"}},"registros":[{"t":1,"enc":"José Luis Lazo","asig":"2026-07-18","comp":"2026-07-18","obs":"","origen":"S-13","id":"r001"},{"t":1,"enc":"Christian Araya","asig":"2026-08-22","comp":"2026-08-22","obs":"","origen":"S-13","id":"r002"},{"t":1,"enc":"Christian Araya","asig":"2026-10-11","comp":"2026-10-11","obs":"","origen":"S-13","id":"r003"},{"t":1,"enc":"Ricardo Flores","asig":"2026-11-14","comp":"2026-11-14","obs":"","origen":"S-13","id":"r004"},{"t":2,"enc":"Ricardo Flores","asig":"2026-03-07","comp":"2026-03-07","obs":"","origen":"S-13","id":"r005"},{"t":2,"enc":"José Luis Lazo","asig":"2026-07-18","comp":"2026-07-18","obs":"","origen":"S-13","id":"r006"},{"t":2,"enc":"Christian Araya","asig":"2026-08-22","comp":"2026-08-22","obs":"","origen":"S-13","id":"r007"},{"t":2,"enc":"Ricardo Flores","asig":"2026-11-14","comp":"2026-11-20","obs":"","origen":"S-13","id":"r008"},{"t":3,"enc":"Wladimir López","asig":"2026-07-25","comp":"2026-07-25","obs":"","origen":"S-13","id":"r009"},{"t":3,"enc":"José Luis Lazo","asig":"2026-08-15","comp":"2026-08-15","obs":"","origen":"S-13","id":"r010"},{"t":3,"enc":"Nelson Araya","asig":"2026-10-28","comp":"2026-10-28","obs":"","origen":"S-13","id":"r011"},{"t":3,"enc":"Esteban Espinoza","asig":"2026-11-11","comp":"2026-11-11","obs":"","origen":"S-13","id":"r012"},{"t":3,"enc":"Christian Moya","asig":"2026-12-04","comp":"2026-12-04","obs":"","origen":"programas","id":"r013"},{"t":4,"enc":"Víctor Fuentes","asig":"2026-04-28","comp":"2026-04-28","obs":"","origen":"S-13","id":"r014"},{"t":4,"enc":"José Luis Lazo","asig":"2026-09-13","comp":"2026-09-13","obs":"","origen":"S-13","id":"r015"},{"t":4,"enc":"Ricardo Flores","asig":"2026-09-26","comp":"2026-10-03","obs":"","origen":"S-13","id":"r016"},{"t":4,"enc":"Edgardo Salcedo","asig":"2026-11-17","comp":"2026-11-17","obs":"","origen":"S-13","id":"r017"},{"t":4,"enc":"Christian Moya","asig":"2026-12-04","comp":"2026-12-04","obs":"","origen":"programas","id":"r018"},{"t":5,"enc":"Edgardo Salcedo","asig":"2026-03-31","comp":"2026-03-31","obs":"","origen":"S-13","id":"r019"},{"t":5,"enc":"Víctor Fuentes","asig":"2026-08-28","comp":"2026-09-04","obs":"","origen":"S-13","id":"r020"},{"t":5,"enc":"Christian Moya","asig":"2026-12-04","comp":"2026-12-04","obs":"","origen":"programas","id":"r021"},{"t":6,"enc":"Ricardo Flores","asig":"2026-07-12","comp":"2026-07-12","obs":"","origen":"S-13","id":"r022"},{"t":6,"enc":"Víctor Fuentes","asig":"2026-08-28","comp":"2026-09-04","obs":"","origen":"S-13","id":"r023"},{"t":6,"enc":"Esteban Espinoza","asig":"2026-11-22","comp":"2026-11-22","obs":"","origen":"S-13","id":"r024"},{"t":6,"enc":"Christian Moya","asig":"2026-12-04","comp":"2026-12-04","obs":"","origen":"programas","id":"r025"},{"t":7,"enc":"Cristian Moya","asig":"2026-06-27","comp":"2026-06-27","obs":"","origen":"S-13","id":"r026"},{"t":7,"enc":"Edgardo Salcedo","asig":"2026-07-21","comp":"2026-07-21","obs":"","origen":"S-13","id":"r027"},{"t":7,"enc":"Edgardo Salcedo","asig":"2026-09-15","comp":"2026-09-15","obs":"","origen":"S-13","id":"r028"},{"t":7,"enc":"Edgardo Salcedo","asig":"2026-10-26","comp":"2026-10-26","obs":"","origen":"S-13","id":"r029"},{"t":7,"enc":"Christian Moya","asig":"2026-12-03","comp":"2026-12-03","obs":"","origen":"programas","id":"r030"},{"t":8,"enc":"Edgardo Salcedo","asig":"2026-03-24","comp":"2026-03-24","obs":"","origen":"S-13","id":"r031"},{"t":8,"enc":"Edgardo Salcedo","asig":"2026-04-14","comp":"2026-04-14","obs":"","origen":"S-13","id":"r032"},{"t":8,"enc":"Nelson Araya","asig":"2026-07-17","comp":"2026-07-21","obs":"","origen":"S-13","id":"r033"},{"t":8,"enc":"Edgardo Salcedo","asig":"2026-10-20","comp":"2026-10-20","obs":"","origen":"S-13","id":"r034"},{"t":8,"enc":"Nelson Araya","asig":"2026-11-27","comp":"2026-12-03","obs":"Terminado por Christian Moya","origen":"programas","id":"r035"},{"t":9,"enc":"Víctor Fuentes","asig":"2026-06-19","comp":"2026-06-19","obs":"","origen":"S-13","id":"r036"},{"t":9,"enc":"Christian Martinez","asig":"2026-08-01","comp":"2026-08-01","obs":"","origen":"S-13","id":"r037"},{"t":9,"enc":"Edgardo Salcedo","asig":"2026-09-22","comp":"2026-10-06","obs":"","origen":"S-13","id":"r038"},{"t":9,"enc":"Edgardo Salcedo","asig":"2026-11-10","comp":"2026-11-10","obs":"","origen":"S-13","id":"r039"},{"t":10,"enc":"Víctor Toledo","asig":"2026-07-24","comp":"2026-07-24","obs":"","origen":"S-13","id":"r040"},{"t":10,"enc":"Esteban Espinoza","asig":"2026-09-13","comp":"2026-09-13","obs":"","origen":"S-13","id":"r041"},{"t":10,"enc":"Edgardo Salcedo","asig":"2026-10-06","comp":"2026-10-06","obs":"","origen":"S-13","id":"r042"},{"t":10,"enc":"Nelson Araya","asig":"2026-11-06","comp":"2026-11-06","obs":"","origen":"S-13","id":"r043"},{"t":10,"enc":"Víctor Fuentes","asig":"2026-12-01","comp":"2026-12-20","obs":"Continuado por Andrés Acuña (13-12) y Víctor Fuentes (20-12)","origen":"programas","id":"r044"},{"t":11,"enc":"Víctor Toledo","asig":"2026-06-05","comp":"2026-06-05","obs":"","origen":"S-13","id":"r045"},{"t":11,"enc":"Cristian Moya","asig":"2026-06-27","comp":"2026-06-30","obs":"","origen":"S-13","id":"r046"},{"t":11,"enc":"Christian Araya","asig":"2026-09-05","comp":"2026-09-05","obs":"","origen":"S-13","id":"r047"},{"t":11,"enc":"Moisés Orellana","asig":"2026-09-17","comp":"2026-09-25","obs":"","origen":"S-13","id":"r048"},{"t":11,"enc":"Christian Moya","asig":"2026-12-03","comp":"","obs":"Cont. 20-12 y 22-12","origen":"programas","id":"r049"},{"t":12,"enc":"Juan Carlos V.","asig":"2026-05-22","comp":"2026-05-29","obs":"","origen":"S-13","id":"r050"},{"t":12,"enc":"Cristian Moya","asig":"2026-06-24","comp":"2026-06-30","obs":"","origen":"S-13","id":"r051"},{"t":12,"enc":"Andrés Acuña","asig":"2026-09-11","comp":"2026-09-11","obs":"","origen":"S-13","id":"r052"},{"t":12,"enc":"Edgardo Salcedo","asig":"2026-10-13","comp":"2026-10-13","obs":"","origen":"S-13","id":"r053"},{"t":12,"enc":"Edgardo Salcedo","asig":"2026-11-24","comp":"2026-11-24","obs":"","origen":"programas","id":"r054"},{"t":12,"enc":"Fabian Arévalo","asig":"2026-12-12","comp":"2026-12-12","obs":"","origen":"programas","id":"r055"},{"t":13,"enc":"Víctor Fuentes","asig":"2026-05-29","comp":"2026-06-02","obs":"","origen":"S-13","id":"r056"},{"t":13,"enc":"Cristian Moya","asig":"2026-06-24","comp":"2026-07-04","obs":"","origen":"S-13","id":"r057"},{"t":13,"enc":"Christian Martinez","asig":"2026-08-02","comp":"2026-08-21","obs":"","origen":"S-13","id":"r058"},{"t":13,"enc":"Andrés Acuña","asig":"2026-10-04","comp":"2026-10-09","obs":"","origen":"S-13","id":"r059"},{"t":13,"enc":"Christian Moya","asig":"2026-12-02","comp":"2026-12-02","obs":"","origen":"programas","id":"r060"},{"t":14,"enc":"Nelson Araya","asig":"2026-03-16","comp":"2026-03-24","obs":"","origen":"S-13","id":"r061"},{"t":14,"enc":"Víctor Toledo","asig":"2026-04-11","comp":"2026-04-20","obs":"","origen":"S-13","id":"r062"},{"t":14,"enc":"Cristian Moya","asig":"2026-06-24","comp":"2026-06-24","obs":"","origen":"S-13","id":"r063"},{"t":14,"enc":"José Luis Lazo","asig":"2026-09-30","comp":"2026-10-20","obs":"","origen":"S-13","id":"r064"},{"t":14,"enc":"Esteban Espinoza","asig":"2026-11-28","comp":"2026-12-02","obs":"Terminado por Christian Moya","origen":"programas","id":"r065"},{"t":15,"enc":"Víctor Fuentes","asig":"2026-03-17","comp":"2026-03-17","obs":"","origen":"S-13","id":"r066"},{"t":15,"enc":"Juan Carlos V.","asig":"2026-04-07","comp":"2026-04-20","obs":"","origen":"S-13","id":"r067"},{"t":15,"enc":"Cristian Moya","asig":"2026-06-24","comp":"2026-07-04","obs":"","origen":"S-13","id":"r068"},{"t":15,"enc":"Víctor Fuentes","asig":"2026-08-07","comp":"2026-08-21","obs":"","origen":"S-13","id":"r069"},{"t":15,"enc":"Andrés Acuña","asig":"2026-11-27","comp":"2026-12-02","obs":"Terminado por Christian Moya","origen":"programas","id":"r070"},{"t":16,"enc":"Moisés Orellana","asig":"2026-04-30","comp":"2026-05-04","obs":"","origen":"S-13","id":"r071"},{"t":16,"enc":"Edgardo Salcedo","asig":"2026-07-14","comp":"2026-07-14","obs":"","origen":"S-13","id":"r072"},{"t":16,"enc":"Christian Araya","asig":"2026-09-05","comp":"2026-09-05","obs":"","origen":"S-13","id":"r073"},{"t":16,"enc":"Esteban Espinoza","asig":"2026-10-21","comp":"2026-10-21","obs":"","origen":"S-13","id":"r074"},{"t":16,"enc":"Christian Moya","asig":"2026-12-02","comp":"2026-12-02","obs":"","origen":"programas","id":"r075"},{"t":17,"enc":"Esteban Espinoza","asig":"2026-09-20","comp":"2026-09-20","obs":"","origen":"S-13","id":"r076"},{"t":17,"enc":"Moisés Orellana","asig":"2026-10-02","comp":"2026-10-02","obs":"","origen":"S-13","id":"r077"},{"t":17,"enc":"José Luis Lazo","asig":"2026-10-23","comp":"2026-10-23","obs":"","origen":"S-13","id":"r078"},{"t":17,"enc":"Fabian Arévalo","asig":"2026-11-07","comp":"","obs":"","origen":"S-13","id":"r079"},{"t":18,"enc":"Esteban Espinoza","asig":"2026-07-11","comp":"2026-07-11","obs":"","origen":"S-13","id":"r080"},{"t":18,"enc":"Ricardo Flores","asig":"2026-09-12","comp":"2026-09-12","obs":"","origen":"S-13","id":"r081"},{"t":18,"enc":"Ricardo Flores","asig":"2026-10-17","comp":"2026-10-17","obs":"","origen":"S-13","id":"r082"},{"t":18,"enc":"Edgardo Salcedo","asig":"2026-11-03","comp":"2026-11-03","obs":"","origen":"S-13","id":"r083"},{"t":18,"enc":"Christian Moya","asig":"2026-12-03","comp":"2026-12-19","obs":"Continuado por Ricardo Flores (13-12) y José Luis Lazo (19-12)","origen":"programas","id":"r084"},{"t":19,"enc":"Cristian Moya","asig":"2026-06-27","comp":"2026-06-27","obs":"","origen":"S-13","id":"r085"},{"t":19,"enc":"Esteban Espinoza","asig":"2026-07-11","comp":"2026-07-11","obs":"","origen":"S-13","id":"r086"},{"t":19,"enc":"Christian Martinez","asig":"2026-09-16","comp":"2026-09-16","obs":"","origen":"S-13","id":"r087"},{"t":19,"enc":"Ricardo Flores","asig":"2026-10-17","comp":"2026-10-17","obs":"","origen":"S-13","id":"r088"},{"t":19,"enc":"Nelson Araya","asig":"2026-11-24","comp":"2026-11-24","obs":"","origen":"programas","id":"r089"},{"t":20,"enc":"Juan Carlos V.","asig":"2026-07-17","comp":"2026-08-21","obs":"","origen":"S-13","id":"r090"},{"t":20,"enc":"Edgardo Salcedo","asig":"2026-09-08","comp":"2026-09-08","obs":"","origen":"S-13","id":"r091"},{"t":20,"enc":"Christian Araya","asig":"2026-10-10","comp":"2026-10-10","obs":"","origen":"S-13","id":"r092"},{"t":20,"enc":"Nelson Araya","asig":"2026-11-03","comp":"2026-11-10","obs":"","origen":"S-13","id":"r093"},{"t":20,"enc":"Christian Moya","asig":"2026-12-05","comp":"2026-12-05","obs":"","origen":"programas","id":"r094"},{"t":21,"enc":"Hermonica Yunge (TP)","asig":"2026-05-01","comp":"2026-05-04","obs":"","origen":"S-13","id":"r095"},{"t":21,"enc":"Cristian Moya","asig":"2026-06-26","comp":"2026-06-26","obs":"","origen":"S-13","id":"r096"},{"t":21,"enc":"Edgardo Salcedo","asig":"2026-09-01","comp":"2026-09-01","obs":"","origen":"S-13","id":"r097"},{"t":21,"enc":"Ricardo Flores","asig":"2026-10-04","comp":"2026-10-14","obs":"","origen":"S-13","id":"r098"},{"t":21,"enc":"Christian Moya","asig":"2026-12-05","comp":"2026-12-10","obs":"Terminado por Edgardo Salcedo","origen":"programas","id":"r099"},{"t":22,"enc":"Víctor Toledo","asig":"2026-07-07","comp":"2026-07-07","obs":"","origen":"S-13","id":"r100"},{"t":22,"enc":"Víctor Toledo","asig":"2026-09-12","comp":"2026-09-12","obs":"","origen":"S-13","id":"r101"},{"t":22,"enc":"Wladimir López","asig":"2026-09-26","comp":"2026-10-03","obs":"","origen":"S-13","id":"r102"},{"t":22,"enc":"Fabian Arévalo","asig":"2026-11-07","comp":"2026-11-07","obs":"","origen":"S-13","id":"r103"},{"t":22,"enc":"Esteban Espinoza","asig":"2026-11-28","comp":"2026-11-28","obs":"","origen":"programas","id":"r104"},{"t":23,"enc":"Wladimir López","asig":"2026-07-11","comp":"2026-07-18","obs":"","origen":"S-13","id":"r105"},{"t":23,"enc":"Andrés Acuña","asig":"2026-08-28","comp":"2026-09-08","obs":"","origen":"S-13","id":"r106"},{"t":23,"enc":"Víctor Fuentes","asig":"2026-10-06","comp":"2026-10-13","obs":"","origen":"S-13","id":"r107"},{"t":23,"enc":"Ricardo Flores","asig":"2026-11-07","comp":"2026-11-07","obs":"","origen":"S-13","id":"r108"},{"t":23,"enc":"Edgardo Salcedo","asig":"2026-12-13","comp":"2026-12-15","obs":"Terminado por Víctor Fuentes","origen":"programas","id":"r109"},{"t":24,"enc":"Víctor Toledo","asig":"2026-05-02","comp":"2026-05-05","obs":"","origen":"S-13","id":"r110"},{"t":24,"enc":"Nelson Araya","asig":"2026-05-30","comp":"2026-05-30","obs":"","origen":"S-13","id":"r111"},{"t":24,"enc":"Christian Araya","asig":"2026-08-01","comp":"2026-08-22","obs":"","origen":"S-13","id":"r112"},{"t":24,"enc":"Ricardo Flores","asig":"2026-10-10","comp":"2026-10-13","obs":"","origen":"S-13","id":"r113"},{"t":25,"enc":"Wladimir López","asig":"2026-07-11","comp":"2026-07-18","obs":"","origen":"S-13","id":"r114"},{"t":25,"enc":"José Luis Lazo","asig":"2026-09-05","comp":"2026-09-05","obs":"","origen":"S-13","id":"r115"},{"t":25,"enc":"Nelson Araya","asig":"2026-10-04","comp":"2026-10-04","obs":"","origen":"S-13","id":"r116"},{"t":25,"enc":"Víctor Fuentes","asig":"2026-10-29","comp":"2026-11-07","obs":"","origen":"S-13","id":"r117"},{"t":25,"enc":"Christian Araya","asig":"2026-12-12","comp":"2026-12-12","obs":"","origen":"programas","id":"r118"},{"t":26,"enc":"Juan Carlos V.","asig":"2026-05-09","comp":"2026-05-23","obs":"","origen":"S-13","id":"r119"},{"t":26,"enc":"José Luis Lazo","asig":"2026-09-05","comp":"2026-09-05","obs":"","origen":"S-13","id":"r120"},{"t":26,"enc":"Wladimir López","asig":"2026-09-26","comp":"2026-10-03","obs":"","origen":"S-13","id":"r121"},{"t":26,"enc":"Víctor Fuentes","asig":"2026-10-29","comp":"2026-10-29","obs":"","origen":"S-13","id":"r122"},{"t":26,"enc":"Christian Araya","asig":"2026-12-12","comp":"2026-12-12","obs":"","origen":"programas","id":"r123"},{"t":27,"enc":"Cristian Moya","asig":"2026-06-26","comp":"2026-07-03","obs":"","origen":"S-13","id":"r124"},{"t":27,"enc":"Esteban Espinoza","asig":"2026-07-25","comp":"2026-07-25","obs":"","origen":"S-13","id":"r125"},{"t":27,"enc":"Nelson Araya","asig":"2026-09-15","comp":"2026-09-29","obs":"","origen":"S-13","id":"r126"},{"t":27,"enc":"Christian Martinez","asig":"2026-11-04","comp":"2026-11-04","obs":"","origen":"S-13","id":"r127"},{"t":27,"enc":"Christian Moya","asig":"2026-12-05","comp":"2026-12-18","obs":"Continuado por Andrés Acuña (11-12 y 18-12)","origen":"programas","id":"r128"},{"t":28,"enc":"Ricardo Flores","asig":"2026-06-20","comp":"2026-06-26","obs":"","origen":"S-13","id":"r129"},{"t":28,"enc":"Christian Martinez","asig":"2026-09-02","comp":"2026-09-09","obs":"","origen":"S-13","id":"r130"},{"t":28,"enc":"Ricardo Flores","asig":"2026-10-24","comp":"2026-10-24","obs":"","origen":"S-13","id":"r131"},{"t":28,"enc":"Esteban Espinoza","asig":"2026-11-18","comp":"2026-11-18","obs":"","origen":"S-13","id":"r132"},{"t":28,"enc":"Christian Moya","asig":"2026-12-05","comp":"2026-12-05","obs":"","origen":"programas","id":"r133"},{"t":29,"enc":"Esteban Espinoza","asig":"2026-06-06","comp":"2026-06-06","obs":"","origen":"S-13","id":"r134"},{"t":29,"enc":"Cristian Moya","asig":"2026-06-26","comp":"2026-06-26","obs":"","origen":"S-13","id":"r135"},{"t":29,"enc":"Edgardo Salcedo","asig":"2026-08-18","comp":"2026-08-18","obs":"","origen":"S-13","id":"r136"},{"t":29,"enc":"Andrés Acuña","asig":"2026-11-13","comp":"2026-11-13","obs":"","origen":"S-13","id":"r137"},{"t":30,"enc":"Esteban Espinoza","asig":"2026-03-14","comp":"2026-03-25","obs":"","origen":"S-13","id":"r138"},{"t":30,"enc":"Ricardo Flores","asig":"2026-06-20","comp":"2026-06-20","obs":"","origen":"S-13","id":"r139"},{"t":30,"enc":"Juan Carlos V.","asig":"2026-09-13","comp":"2026-09-13","obs":"","origen":"S-13","id":"r140"},{"t":30,"enc":"Christian Martinez","asig":"2026-10-25","comp":"2026-10-28","obs":"","origen":"S-13","id":"r141"},{"t":30,"enc":"Christian Moya","asig":"2026-12-05","comp":"2026-12-05","obs":"","origen":"programas","id":"r142"},{"t":31,"enc":"Moisés Orellana","asig":"2026-01-10","comp":"2026-01-10","obs":"","origen":"S-13","id":"r143"},{"t":31,"enc":"Edgardo Salcedo","asig":"2026-04-28","comp":"2026-04-28","obs":"","origen":"S-13","id":"r144"},{"t":31,"enc":"Ricardo Flores","asig":"2026-07-04","comp":"2026-07-04","obs":"","origen":"S-13","id":"r145"},{"t":31,"enc":"Wladimir López","asig":"2026-11-14","comp":"2026-11-14","obs":"","origen":"S-13","id":"r146"},{"t":32,"enc":"Ricardo Espinoza","asig":"2026-02-21","comp":"2026-02-21","obs":"","origen":"S-13","id":"r147"},{"t":32,"enc":"Ricardo Flores","asig":"2026-03-21","comp":"2026-03-28","obs":"","origen":"S-13","id":"r148"},{"t":32,"enc":"Nelson Araya","asig":"2026-05-02","comp":"2026-05-09","obs":"","origen":"S-13","id":"r149"},{"t":32,"enc":"Christian Martinez","asig":"2026-06-13","comp":"2026-06-13","obs":"","origen":"S-13","id":"r150"},{"t":32,"enc":"Wladimir López","asig":"2026-11-21","comp":"2026-11-28","obs":"Terminado por Christian Araya","origen":"programas","id":"r151"},{"t":33,"enc":"Nelson Araya","asig":"2026-05-02","comp":"2026-05-02","obs":"","origen":"S-13","id":"r152"},{"t":33,"enc":"Wladimir López","asig":"2026-08-30","comp":"2026-09-13","obs":"","origen":"S-13","id":"r153"},{"t":33,"enc":"Wladimir López","asig":"2026-10-04","comp":"2026-10-04","obs":"","origen":"S-13","id":"r154"},{"t":33,"enc":"Wladimir López","asig":"2026-10-17","comp":"2026-10-24","obs":"","origen":"S-13","id":"r155"},{"t":33,"enc":"Wladimir López","asig":"2026-12-13","comp":"","obs":"19-12 suspendido por clima","origen":"programas","id":"r156"},{"t":34,"enc":"Andrés Acuña","asig":"2026-03-22","comp":"2026-03-22","obs":"","origen":"S-13","id":"r157"},{"t":34,"enc":"Víctor Toledo","asig":"2026-07-19","comp":"2026-08-23","obs":"","origen":"S-13","id":"r158"},{"t":34,"enc":"Wladimir López","asig":"2026-10-11","comp":"2026-10-25","obs":"","origen":"S-13","id":"r159"},{"t":36,"enc":"Víctor Fuentes","asig":"2026-05-17","comp":"2026-05-24","obs":"","origen":"S-13","id":"r160"},{"t":36,"enc":"Ricardo Flores","asig":"2026-07-12","comp":"2026-07-12","obs":"","origen":"S-13","id":"r161"},{"t":36,"enc":"Andrés Acuña","asig":"2026-09-18","comp":"2026-09-27","obs":"","origen":"S-13","id":"r162"},{"t":36,"enc":"Víctor Fuentes","asig":"2026-11-15","comp":"2026-11-22","obs":"","origen":"S-13","id":"r163"},{"t":37,"enc":"Christian Martinez","asig":"2025-12-07","comp":"2025-12-28","obs":"","origen":"S-13","id":"r164"},{"t":37,"enc":"Juan Carlos V.","asig":"2026-03-19","comp":"2026-03-26","obs":"","origen":"S-13","id":"r165"},{"t":37,"enc":"Víctor Fuentes","asig":"2026-05-07","comp":"2026-05-14","obs":"","origen":"S-13","id":"r166"},{"t":37,"enc":"Víctor Fuentes","asig":"2026-05-31","comp":"2026-06-07","obs":"","origen":"S-13","id":"r167"},{"t":39,"enc":"Andrés Acuña","asig":"2026-06-26","comp":"2026-06-28","obs":"","origen":"S-13","id":"r168"},{"t":39,"enc":"Andrés Acuña","asig":"2026-09-04","comp":"2026-09-11","obs":"","origen":"S-13","id":"r169"},{"t":39,"enc":"Andrés Acuña","asig":"2026-09-25","comp":"2026-10-23","obs":"","origen":"S-13","id":"r170"},{"t":39,"enc":"Andrés Acuña","asig":"2026-11-06","comp":"2026-11-13","obs":"","origen":"S-13","id":"r171"},{"t":41,"enc":"Wladimir López","asig":"2026-02-27","comp":"2026-03-06","obs":"","origen":"S-13","id":"r172"},{"t":41,"enc":"Andrés Acuña","asig":"2026-03-27","comp":"2026-04-05","obs":"","origen":"S-13","id":"r173"},{"t":41,"enc":"Andrés Acuña","asig":"2026-06-14","comp":"2026-06-14","obs":"","origen":"S-13","id":"r174"},{"t":41,"enc":"Andrés Acuña","asig":"2026-07-03","comp":"2026-07-10","obs":"","origen":"S-13","id":"r175"},{"t":42,"enc":"Víctor Fuentes","asig":"2026-07-05","comp":"2026-07-05","obs":"","origen":"S-13","id":"r176"},{"t":43,"enc":"Víctor Fuentes","asig":"2026-05-21","comp":"2026-05-21","obs":"","origen":"S-13","id":"r177"},{"t":43,"enc":"Víctor Fuentes","asig":"2026-12-08","comp":"","obs":"17-12 suspendido por clima","origen":"programas","id":"r178"},{"t":44,"enc":"Cristian Moya","asig":"2026-01-01","comp":"2026-01-01","obs":"","origen":"S-13","id":"r179"},{"t":44,"enc":"Juan Carlos V.","asig":"2026-05-28","comp":"2026-06-18","obs":"","origen":"S-13","id":"r180"},{"t":44,"enc":"Víctor Fuentes","asig":"2026-10-12","comp":"2026-10-22","obs":"","origen":"S-13","id":"r181"},{"t":46,"enc":"Andrés Acuña","asig":"2026-02-01","comp":"2026-02-08","obs":"","origen":"S-13","id":"r182"},{"t":46,"enc":"Ricardo Flores","asig":"2026-04-12","comp":"2026-05-03","obs":"","origen":"S-13","id":"r183"},{"t":46,"enc":"Christian Moya","asig":"2026-12-06","comp":"2026-12-06","obs":"","origen":"programas","id":"r184"},{"t":47,"enc":"Víctor Fuentes","asig":"2026-02-12","comp":"2026-02-12","obs":"","origen":"S-13","id":"r185"},{"t":47,"enc":"Víctor Toledo","asig":"2026-06-21","comp":"2026-06-21","obs":"","origen":"S-13","id":"r186"},{"t":47,"enc":"Christian Araya","asig":"2026-07-16","comp":"2026-08-06","obs":"","origen":"S-13","id":"r187"},{"t":47,"enc":"Christian Araya","asig":"2026-10-27","comp":"2026-11-08","obs":"","origen":"S-13","id":"r188"},{"t":48,"enc":"Víctor Toledo","asig":"2026-03-29","comp":"2026-03-29","obs":"","origen":"S-13","id":"r189"},{"t":48,"enc":"Christian Moya","asig":"2026-12-06","comp":"2026-12-06","obs":"","origen":"programas","id":"r190"},{"t":49,"enc":"Nelson Araya","asig":"2026-02-22","comp":"2026-03-01","obs":"","origen":"S-13","id":"r191"},{"t":49,"enc":"Christian Araya","asig":"2026-10-01","comp":"2026-10-08","obs":"","origen":"S-13","id":"r192"},{"t":50,"enc":"Moisés Orellana","asig":"2026-10-15","comp":"2026-10-15","obs":"","origen":"S-13","id":"r193"},{"t":50,"enc":"Christian Araya","asig":"2026-10-27","comp":"2026-10-27","obs":"","origen":"S-13","id":"r194"},{"t":57,"enc":"Víctor Fuentes","asig":"2026-03-05","comp":"2026-03-05","obs":"","origen":"S-13","id":"r195"},{"t":57,"enc":"Christian Araya","asig":"2026-08-13","comp":"2026-08-13","obs":"","origen":"S-13","id":"r196"},{"t":58,"enc":"Juan Carlos V.","asig":"2026-02-26","comp":"2026-02-26","obs":"","origen":"S-13","id":"r197"},{"t":58,"enc":"Víctor Fuentes","asig":"2026-09-03","comp":"2026-09-03","obs":"","origen":"S-13","id":"r198"},{"t":59,"enc":"Víctor Fuentes","asig":"2026-01-29","comp":"2026-02-05","obs":"","origen":"S-13","id":"r199"},{"t":63,"enc":"Juan Carlos V.","asig":"2026-01-22","comp":"2026-01-22","obs":"","origen":"S-13","id":"r200"},{"t":64,"enc":"Juan Carlos V.","asig":"2026-01-22","comp":"2026-01-22","obs":"","origen":"S-13","id":"r201"},{"t":64,"enc":"Víctor Fuentes","asig":"2026-01-29","comp":"2026-02-05","obs":"","origen":"S-13","id":"r202"},{"t":65,"enc":"Víctor Fuentes","asig":"2026-02-19","comp":"2026-02-19","obs":"","origen":"S-13","id":"r203"},{"t":68,"enc":"Christian Martinez","asig":"2025-12-07","comp":"2025-12-28","obs":"","origen":"S-13","id":"r204"},{"t":68,"enc":"Juan Carlos V.","asig":"2026-03-19","comp":"2026-03-26","obs":"","origen":"S-13","id":"r205"},{"t":69,"enc":"Víctor Fuentes","asig":"2026-01-11","comp":"2026-01-18","obs":"","origen":"S-13","id":"r206"},{"t":69,"enc":"Andrés Acuña","asig":"2026-04-03","comp":"2026-04-16","obs":"","origen":"S-13","id":"r207"},{"t":69,"enc":"Christian Martinez","asig":"2026-05-01","comp":"","obs":"","origen":"S-13","id":"r208"},{"t":69,"enc":"Víctor Fuentes","asig":"2026-11-12","comp":"2026-11-12","obs":"","origen":"S-13","id":"r209"},{"t":70,"enc":"Juan Carlos V.","asig":"2025-12-11","comp":"2025-12-18","obs":"","origen":"S-13","id":"r210"},{"t":70,"enc":"Moisés Orellana","asig":"2026-11-26","comp":"2026-11-26","obs":"Continuación; fecha de inicio no registrada","origen":"programas","id":"r211"},{"t":71,"enc":"Víctor Fuentes","asig":"2025-12-04","comp":"2025-12-04","obs":"","origen":"S-13","id":"r212"},{"t":71,"enc":"Christian Araya","asig":"2026-07-02","comp":"2026-07-02","obs":"","origen":"S-13","id":"r213"},{"t":72,"enc":"Víctor Fuentes","asig":"2025-12-04","comp":"2025-12-04","obs":"","origen":"S-13","id":"r214"},{"t":73,"enc":"Christian Araya","asig":"2026-07-09","comp":"2026-07-09","obs":"","origen":"S-13","id":"r215"},{"t":77,"enc":"Andrés Acuña","asig":"2025-12-25","comp":"2025-12-25","obs":"","origen":"S-13","id":"r216"},{"t":78,"enc":"Andrés Acuña","asig":"2025-12-25","comp":"2025-12-25","obs":"","origen":"S-13","id":"r217"},{"t":79,"enc":"Andrés Acuña","asig":"2026-01-08","comp":"2026-01-15","obs":"","origen":"S-13","id":"r218"},{"t":80,"enc":"Víctor Fuentes","asig":"2026-01-25","comp":"2026-01-25","obs":"","origen":"S-13","id":"r219"}]};
+let REG=null;
+let regDriveListo=false;
+let regVista='urbano';
+let regEditId=null;
+let regAbiertos=new Set();
+let regGuardarTimer=null;
 
-// DB: array of assignment entries
-// {id, terrNum, manzana, encargado, modalidad, fechaAsig, fechaDev, estado, obs}
-let TERR_DB = (()=>{try{const d=JSON.parse(localStorage.getItem('terrDB')||'[]');return Array.isArray(d)?d:[];}catch(e){return [];}})();
-let terrEditId = null;
-let terrFilter = 'all';
+function sinTildes(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function fechaISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fechaCorta(iso){if(!iso)return '';const[y,m,d]=iso.split('-');return `${d}-${m}-${y.slice(2)}`;}
+function diasDesde(iso){if(!iso)return null;return Math.floor((Date.now()-new Date(iso+'T12:00').getTime())/86400000);}
+function horaCorta(){return new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});}
+function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
-function saveTerr(){ try{localStorage.setItem('terrDB',JSON.stringify(TERR_DB));}catch(e){} }
+const MESES_N={enero:0,febrero:1,marzo:2,abril:3,mayo:4,junio:5,julio:6,agosto:7,septiembre:8,setiembre:8,octubre:9,noviembre:10,diciembre:11};
+const DIAS_N=['lunes','martes','miercoles','jueves','viernes','sabado','domingo'];
+// "21 al 27 de Diciembre" → lunes de esa semana (año más cercano a hoy)
+function lunesDeSubtitulo(sub){
+  const s=sinTildes(sub);const dm=s.match(/\d{1,2}/);if(!dm)return null;
+  let mes=-1,pos=1e9;
+  Object.entries(MESES_N).forEach(([k,v])=>{const p=s.indexOf(k);if(p>=0&&p<pos){pos=p;mes=v;}});
+  if(mes<0)return null;
+  const hoy=new Date();let mejor=null;
+  [hoy.getFullYear()-1,hoy.getFullYear(),hoy.getFullYear()+1].forEach(y=>{
+    const d=new Date(y,mes,parseInt(dm[0]),12);
+    if(!mejor||Math.abs(d-hoy)<Math.abs(mejor-hoy))mejor=d;
+  });
+  mejor.setDate(mejor.getDate()-((mejor.getDay()+6)%7));
+  return mejor;
+}
+function limpiarEnc(enc){return String(enc||'').replace(/^\s*Grupos?\s+[\d\s,y]+:\s*/i,'').replace(/\s*\n\s*/g,' ').trim();}
 
-function terrById(id){ return TERR_DB.find(e=>e.id===id); }
-
-// ── Stats ──
-function renderTerrStats(){
-  const el=document.getElementById('terrStats');
-  if(!el)return;
-  const total=TERR_DB.length;
-  const asig=TERR_DB.filter(e=>e.estado==='asignado').length;
-  const comp=TERR_DB.filter(e=>e.estado==='completado').length;
-  const disp=TERR_DB.filter(e=>e.estado==='disponible').length;
-  document.getElementById('terrStats').innerHTML=`
-    <div class="terr-stat"><strong>${total}</strong>Registros</div>
-    <div class="terr-stat" style="color:#fbbf24"><strong>${asig}</strong>🟡 Asignados</div>
-    <div class="terr-stat" style="color:#34d399"><strong>${comp}</strong>✅ Completados</div>
-    <div class="terr-stat" style="color:#84cc16"><strong>${disp}</strong>🟢 Disponibles</div>
-  `;
+// Territorios mencionados en un texto: "Territorio 5", "Territorios 13, 14 y 16" o el nombre de un rural
+function territoriosDeTexto(ter){
+  const out=new Set();if(!ter||!REG)return [];
+  let txt=String(ter);
+  txt=txt.replace(/Territorios?\s*([\d\s,y]+)/gi,(m,nums)=>{
+    (nums.match(/\d+/g)||[]).forEach(n=>{if(REG.territorios[n])out.add(parseInt(n));});
+    return ' ';
+  });
+  let norm=' '+sinTildes(txt).replace(/\bpto\b/g,'puerto').replace(/\bnva\b/g,'nueva').replace(/[^a-z0-9]+/g,' ').trim()+' ';
+  Object.entries(REG.territorios)
+    .filter(([,v])=>v.nombre)
+    .map(([n,v])=>[parseInt(n),' '+sinTildes(v.nombre).replace(/\bpto\b/g,'puerto').replace(/\bnva\b/g,'nueva').replace(/[^a-z0-9]+/g,' ').trim()+' '])
+    .sort((a,b)=>b[1].length-a[1].length)
+    .forEach(([n,nn])=>{if(nn.trim().length>=4&&norm.includes(nn)){out.add(n);norm=norm.replace(nn,' ');}});
+  return [...out];
 }
 
-// ── Render territory list ──
-function renderTerr(){
-  renderTerrStats();
-  const list=document.getElementById('terrList');
-  if(!list)return;
+function regOrdenados(t){
+  return REG.registros.filter(g=>g.t===t).sort((a,b)=>(a.asig||a.comp||'').localeCompare(b.asig||b.comp||''));
+}
+function regEstado(t){
+  const lst=regOrdenados(t);
+  const ult=lst[lst.length-1];
+  const ultComp=lst.map(g=>g.comp).filter(Boolean).sort().pop()||'';
+  const ultCompReg=ultComp?lst.filter(g=>g.comp===ultComp).pop():null;
+  return{lst,abierto:ult&&!ult.comp?ult:null,ultComp,ultCompReg};
+}
+function nombreTerr(t){const v=REG.territorios[t];return v&&v.nombre?v.nombre:'Territorio '+t;}
 
-  // Group entries by territory number
-  const byTerr={};
-  TERR_DB.forEach(e=>{
-    if(!byTerr[e.terrNum]) byTerr[e.terrNum]=[];
-    byTerr[e.terrNum].push(e);
-  });
-
-  // Build cards for territories that have entries (filtered), plus add-btn for all 33
-  const nums=[...new Set([...Object.keys(byTerr).map(Number),...Array.from({length:33},(_,i)=>i+1)])].sort((a,b)=>a-b);
-
-  nums.forEach(n=>{
-    const entries=(byTerr[n]||[]);
-    const filtered=terrFilter==='all'?entries:entries.filter(e=>e.estado===terrFilter);
-
-    // If filter active and no matching entries, skip (but show if no entries at all and filter=disponible)
-    if(terrFilter!=='all' && terrFilter!=='disponible' && filtered.length===0) return;
-    if(terrFilter==='disponible' && entries.length>0 && !entries.some(e=>e.estado==='disponible')) return;
-
-    // Dominant status color for the num badge
-    const hasAsig=entries.some(e=>e.estado==='asignado');
-    const hasComp=entries.some(e=>e.estado==='completado');
-    const numBg=hasAsig?'#b45309':hasComp?'#065f46':entries.length===0?'#374151':'#2c3e50';
-
-    const mzCount=TERR_MANZANAS[n]?.length||'?';
-    const card=document.createElement('div');
-    card.className='terr-card';
-    card.id='terr-card-'+n;
-
-    const sumParts=[];
-    if(entries.length) sumParts.push(`${entries.length} registro${entries.length>1?'s':''}`);
-    if(hasAsig) sumParts.push('🟡 En proceso');
-    if(hasComp) sumParts.push('✅ Completado');
-    if(!entries.length) sumParts.push('🟢 Disponible');
-
-    card.innerHTML=`
-      <div class="terr-header" onclick="toggleTerrCard(${n})">
-        <div class="terr-num" style="background:${numBg}">${n}</div>
-        <div>
-          <div class="terr-title">Territorio ${n}</div>
-          <div class="terr-summary">
-            <span>${mzCount} manzanas</span>
-            ${sumParts.map(s=>`<span>${s}</span>`).join('')}
-          </div>
-        </div>
-        <span class="terr-chevron">›</span>
-      </div>
-      <div class="terr-body">
-        ${renderTerrEntries(n, filtered)}
-        <button class="btn-terr-add" onclick="openTerrModal(${n})">＋ Agregar asignación al Territorio ${n}</button>
-      </div>`;
-    list.appendChild(card);
+// ── Persistencia ──
+function regCargarLocal(){
+  try{const d=JSON.parse(localStorage.getItem('lm_registro')||'null');if(d&&Array.isArray(d.registros)&&d.territorios)return d;}catch(e){}
+  return JSON.parse(JSON.stringify(REGISTRO_SEMILLA));
+}
+function regGuardarLocal(){try{localStorage.setItem('lm_registro',JSON.stringify(REG));}catch(e){}}
+function regSetEstado(msg,err){const el=document.getElementById('regEstado');if(el){el.textContent=msg;el.style.color=err?'#e57373':'#8fa3bf';}}
+function regCambio(){
+  REG.actualizado=new Date().toISOString();
+  regGuardarLocal();
+  if(regDriveListo&&gdToken){
+    regSetEstado('⏳ Guardando en Drive…');
+    clearTimeout(regGuardarTimer);regGuardarTimer=setTimeout(regGuardarDrive,2000);
+  }else regSetEstado('💾 Guardado en este equipo — se subirá a Drive al conectar');
+  if(document.getElementById('tab-territorios')?.classList.contains('active'))renderRegistro();
+}
+async function regGuardarDrive(){
+  if(!regDriveListo)return;
+  gdEnsureToken(async()=>{
+    try{await gdSaveFile(GD_FILE_REG,JSON.stringify(REG));regSetEstado('☁️ Guardado en Drive '+horaCorta());}
+    catch(e){regSetEstado('⚠️ No se pudo guardar en Drive: '+e.message,true);}
   });
 }
-
-function renderTerrEntries(terrNum, entries){
-  if(!entries.length) return `<p style="color:#666;font-size:.8rem;padding:8px 0">Sin registros${terrFilter!=='all'?' con este filtro':''}.</p>`;
-  const stBadge=st=>{
-    const map={asignado:'st-asignado',completado:'st-completado',disponible:'st-disponible'};
-    const lbl={asignado:'🟡 Asignado',completado:'✅ Completado',disponible:'🟢 Disponible'};
-    return `<span class="st-badge ${map[st]||''}">${lbl[st]||st}</span>`;
-  };
-  const fmtDate=d=>d?new Date(d+'T12:00').toLocaleDateString('es-CL',{day:'2-digit',month:'short',year:'numeric'}):'—';
-  return `<table class="mz-table">
-    <thead><tr>
-      <th>Manzana</th><th>Encargado</th><th>Modalidad</th>
-      <th>Asignado</th><th>Devuelto</th><th>Estado</th><th>Obs</th><th></th>
-    </tr></thead>
-    <tbody>
-    ${entries.map(e=>`<tr>
-      <td><strong style="color:#e0c34a">${e.manzana||'Todo'}</strong></td>
-      <td>${e.encargado}</td>
-      <td><span style="font-size:.75rem;color:#aaa">${e.modalidad}</span></td>
-      <td>${fmtDate(e.fechaAsig)}</td>
-      <td>${fmtDate(e.fechaDev)}</td>
-      <td>${stBadge(e.estado)}</td>
-      <td style="font-size:.75rem;color:#888;max-width:120px">${e.obs||'—'}</td>
-      <td style="white-space:nowrap">
-        <button class="btn-edit-mz" onclick="editTerrEntry('${e.id}')" title="Editar">✏️</button>
-        <button class="btn-del-mz" onclick="deleteTerrEntry('${e.id}')" title="Eliminar">🗑</button>
-      </td>
-    </tr>`).join('')}
-    </tbody>
-  </table>`;
+async function regCargarDrive(){
+  regSetEstado('⏳ Leyendo el registro desde Drive…');
+  try{
+    const d=await gdLoadFile(GD_FILE_REG);
+    if(d&&Array.isArray(d.registros)&&d.territorios){REG=d;}
+    else{await gdSaveFile(GD_FILE_REG,JSON.stringify(REG));}   // primera vez: se crea con los datos del S-13
+    regDriveListo=true;
+    regGuardarLocal();
+    regSetEstado('☁️ Conectado con Drive '+horaCorta());
+    regDesdePrograma();
+    if(document.getElementById('tab-territorios')?.classList.contains('active'))renderRegistro();
+  }catch(e){regSetEstado('⚠️ Error leyendo el registro en Drive: '+e.message,true);}
 }
 
-function toggleTerrCard(n){
-  const card=document.getElementById('terr-card-'+n);
-  card.classList.toggle('open');
-}
-
-// ── Filter ──
-function filterTerr(f){
-  terrFilter=f;
-  ['all','asignado','completado','disponible'].forEach(k=>{
-    const btn=document.getElementById('f'+{all:'All',asignado:'Asig',completado:'Comp',disponible:'Disp'}[k]);
-    if(btn) btn.style.outline=k===f?'2px solid #e0c34a':'none';
+// ── Conexión con el programa semanal ──
+function regDesdePrograma(){
+  if(!REG)return;
+  const lunes=lunesDeSubtitulo(document.getElementById('subtitulo')?.innerText);
+  if(!lunes)return;
+  const semana=fechaISO(lunes);
+  const info={};let diaIdx=-1;
+  getRows().forEach(r=>{
+    if(r.dia){const k=DIAS_N.indexOf(sinTildes(r.dia).trim().split(/\s+/)[0]);if(k>=0)diaIdx=k;}
+    if(diaIdx<0)return;
+    const f=new Date(lunes);f.setDate(f.getDate()+diaIdx);const fecha=fechaISO(f);
+    territoriosDeTexto(r.ter).forEach(t=>{
+      const x=info[t]||(info[t]={fecha,enc:limpiarEnc(r.enc),hecho:''});
+      if(fecha<x.fecha){x.fecha=fecha;x.enc=limpiarEnc(r.enc);}
+      if(r.done&&fecha>x.hecho)x.hecho=fecha;
+    });
   });
-  renderTerr();
+  let cambio=false;
+  // 1. Completados por esta semana: seguir el check "Hecho" (si se desmarca, vuelve a quedar abierto)
+  REG.registros.forEach(g=>{
+    if(g.compProg!==semana)return;
+    const h=info[g.t]?.hecho||'';
+    if(h!==g.comp){if(h)g.comp=h;else{g.comp='';delete g.compProg;}cambio=true;}
+  });
+  // 2. Asignaciones creadas por esta semana que ya no están en el programa (sin avance ni edición manual)
+  const antes=REG.registros.length;
+  REG.registros=REG.registros.filter(g=>!(g.prog===semana&&!info[g.t]&&!g.comp&&!g.manual));
+  if(REG.registros.length!==antes)cambio=true;
+  // 3. Territorios de la semana
+  Object.entries(info).forEach(([t,x])=>{
+    t=parseInt(t);
+    let g=REG.registros.find(r=>r.t===t&&r.prog===semana);
+    if(!g){
+      const lst=regOrdenados(t);const ult=lst[lst.length-1];
+      if(ult&&!ult.comp&&(ult.asig||'')<=x.fecha)g=ult;                       // continuación
+      else if(lst.some(r=>r.asig===x.fecha||(r.comp&&r.asig<=x.fecha&&r.comp>=x.fecha)))return; // ya registrado
+      else{
+        g={id:'p'+Date.now().toString(36)+'_'+t,t,enc:x.enc,asig:x.fecha,comp:'',obs:'',origen:'programa',prog:semana};
+        REG.registros.push(g);cambio=true;
+      }
+    }
+    if(x.hecho&&!g.comp){g.comp=x.hecho;g.compProg=semana;cambio=true;}
+  });
+  if(cambio)regCambio();
 }
 
-// ── Modal ──
-function openTerrModal(preNum){
-  terrEditId=null;
-  document.getElementById('terrModalTitle').textContent='➕ Asignar territorio';
-  document.getElementById('terrModalSaveBtn').textContent='Guardar';
-  document.getElementById('tm-num').value=preNum||'';
-  document.getElementById('tm-manzana').value='';
-  document.getElementById('tm-encargado').value='';
-  document.getElementById('tm-modalidad').value='Casa en casa';
-  document.getElementById('tm-fecha-asig').value=new Date().toISOString().slice(0,10);
-  document.getElementById('tm-fecha-dev').value='';
-  document.getElementById('tm-estado').value='asignado';
-  document.getElementById('tm-obs').value='';
-  document.getElementById('terrModal').classList.add('open');
+// ── Pestaña Territorios ──
+function regVer(tipo){
+  regVista=tipo;
+  document.querySelectorAll('.reg-seg button').forEach(b=>b.classList.toggle('active',b.dataset.tipo===tipo));
+  renderRegistro();
+}
+function regToggle(t){regAbiertos.has(t)?regAbiertos.delete(t):regAbiertos.add(t);renderRegistro();}
+
+function regColor(dias){
+  if(dias===null)return{cls:'reg-nunca',txt:'Sin registro'};
+  if(dias>180)return{cls:'reg-rojo',txt:`hace ${Math.round(dias/30)} meses`};
+  if(dias>60)return{cls:'reg-naranjo',txt:`hace ${Math.round(dias/30)} meses`};
+  if(dias>30)return{cls:'reg-amarillo',txt:`hace ${dias} días`};
+  return{cls:'reg-verde',txt:dias<=0?'esta semana':`hace ${dias} días`};
 }
 
-function editTerrEntry(id){
-  const e=terrById(id);
-  if(!e)return;
-  terrEditId=id;
-  document.getElementById('terrModalTitle').textContent='✏️ Editar asignación';
-  document.getElementById('terrModalSaveBtn').textContent='Actualizar';
-  document.getElementById('tm-num').value=e.terrNum;
-  document.getElementById('tm-manzana').value=e.manzana||'';
-  document.getElementById('tm-encargado').value=e.encargado;
-  document.getElementById('tm-modalidad').value=e.modalidad;
-  document.getElementById('tm-fecha-asig').value=e.fechaAsig||'';
-  document.getElementById('tm-fecha-dev').value=e.fechaDev||'';
-  document.getElementById('tm-estado').value=e.estado;
-  document.getElementById('tm-obs').value=e.obs||'';
-  document.getElementById('terrModal').classList.add('open');
-}
-
-function closeTerrModal(){ document.getElementById('terrModal').classList.remove('open'); }
-
-function saveTerrEntry(){
-  const num=parseInt(document.getElementById('tm-num').value);
-  const enc=document.getElementById('tm-encargado').value.trim();
-  if(!num){alert('Selecciona un número de territorio.');return;}
-  if(!enc){alert('Ingresa el nombre del encargado.');return;}
-  const entry={
-    id: terrEditId||('t'+Date.now()),
-    terrNum: num,
-    manzana: document.getElementById('tm-manzana').value.trim().toUpperCase(),
-    encargado: enc,
-    modalidad: document.getElementById('tm-modalidad').value,
-    fechaAsig: document.getElementById('tm-fecha-asig').value,
-    fechaDev: document.getElementById('tm-fecha-dev').value,
-    estado: document.getElementById('tm-estado').value,
-    obs: document.getElementById('tm-obs').value.trim()
-  };
-  if(terrEditId){
-    const idx=TERR_DB.findIndex(e=>e.id===terrEditId);
-    if(idx>=0) TERR_DB[idx]=entry;
-  } else {
-    TERR_DB.push(entry);
+function regFilaHtml(d,enCurso){
+  const t=d.n;const abierto=regAbiertos.has(t);
+  let sub,chip;
+  if(enCurso){
+    const g=d.abierto;const dias=diasDesde(g.asig);
+    sub=`Asignado a <b>${escHtml(g.enc)}</b> el ${fechaCorta(g.asig)}${d.ultComp?` · completado antes el ${fechaCorta(d.ultComp)}`:''}`;
+    chip=`<span class="reg-chip reg-curso">⏳ ${dias<=0?'esta semana':dias===1?'hace 1 día':`hace ${dias} días`}</span>`;
+  }else{
+    const c=regColor(diasDesde(d.ultComp));
+    sub=d.ultComp?`Completado el ${fechaCorta(d.ultComp)}${d.ultCompReg?` · ${escHtml(d.ultCompReg.enc)}`:''}`:'Sin registro de trabajo';
+    chip=`<span class="reg-chip ${c.cls}">${c.txt}</span>`;
   }
-  saveTerr();
-  closeTerrModal();
-  renderTerr();
-  // Auto-open the card
-  setTimeout(()=>{
-    const card=document.getElementById('terr-card-'+num);
-    if(card&&!card.classList.contains('open')) card.classList.add('open');
-  },50);
-  toast('✅ '+(terrEditId?'Actualizado':'Asignación guardada'));
+  const titulo=REG.territorios[t].tipo==='rural'?`${escHtml(nombreTerr(t))}`:`Territorio ${t}`;
+  let html=`<div class="reg-item${abierto?' open':''}">
+    <div class="reg-head" onclick="regToggle(${t})">
+      <div class="reg-num">${t}</div>
+      <div class="reg-info"><div class="reg-tit">${titulo}</div><div class="reg-sub">${sub}</div></div>
+      ${chip}<span class="reg-chev">›</span>
+    </div>`;
+  if(abierto){
+    html+=`<div class="reg-body">`;
+    if(d.lst.length){
+      html+=`<table class="mz-table"><thead><tr><th>Asignado a</th><th>Asignado</th><th>Completado</th><th>Obs.</th><th></th></tr></thead><tbody>`;
+      [...d.lst].reverse().forEach(g=>{
+        html+=`<tr><td>${escHtml(g.enc)}</td><td>${fechaCorta(g.asig)||'—'}</td><td>${g.comp?fechaCorta(g.comp):'<span style="color:#fbbf24">en curso</span>'}</td>
+          <td style="font-size:.74rem;color:#999">${escHtml(g.obs)||''}${g.origen==='programa'?' <span title="Registrado desde el programa">📋</span>':''}</td>
+          <td style="white-space:nowrap"><button class="btn-edit-mz" onclick="regAbrirModal(null,'${g.id}')" title="Editar">✏️</button><button class="btn-del-mz" onclick="regBorrar('${g.id}')" title="Eliminar">🗑</button></td></tr>`;
+      });
+      html+=`</tbody></table>`;
+    }else html+=`<p style="color:#777;font-size:.8rem;padding:6px 0">Sin registros.</p>`;
+    html+=`<button class="btn-terr-add" onclick="regAbrirModal(${t})">＋ Agregar registro a ${titulo}</button></div>`;
+  }
+  return html+'</div>';
 }
 
-function deleteTerrEntry(id){
-  if(!confirm('¿Eliminar este registro?'))return;
-  TERR_DB=TERR_DB.filter(e=>e.id!==id);
-  saveTerr(); renderTerr();
-  toast('🗑 Registro eliminado');
+function renderRegistro(){
+  const el=document.getElementById('regBody');if(!el||!REG)return;
+  const nums=Object.keys(REG.territorios).map(Number).filter(n=>REG.territorios[n].tipo===regVista).sort((a,b)=>a-b);
+  const datos=nums.map(n=>({n,...regEstado(n)}));
+  const enCurso=datos.filter(d=>d.abierto).sort((a,b)=>(a.abierto.asig||'').localeCompare(b.abierto.asig||''));
+  const resto=datos.filter(d=>!d.abierto).sort((a,b)=>(a.ultComp||'').localeCompare(b.ultComp||'')||a.n-b.n);
+  const mas2m=resto.filter(d=>{const x=diasDesde(d.ultComp);return x===null||x>60;}).length;
+  const mes=resto.filter(d=>{const x=diasDesde(d.ultComp);return x!==null&&x<=30;}).length;
+  let html=`<div class="reg-resumen">
+    <div class="reg-stat"><strong>${enCurso.length}</strong>⏳ En curso</div>
+    <div class="reg-stat"><strong style="color:#f87171">${mas2m}</strong>🔴 Más de 2 meses sin trabajar</div>
+    <div class="reg-stat"><strong style="color:#34d399">${mes}</strong>✅ Trabajados en el último mes</div>
+  </div>`;
+  html+=`<div class="reg-sec">⏳ En curso — asignados sin completar (continuar)</div>`;
+  html+=enCurso.length?enCurso.map(d=>regFilaHtml(d,true)).join(''):`<div class="hist-empty" style="padding:10px">No hay territorios en curso.</div>`;
+  html+=`<div class="reg-sec">📋 Por trabajar — primero los que llevan más tiempo sin completarse</div>`;
+  html+=resto.map(d=>regFilaHtml(d,false)).join('');
+  el.innerHTML=html;
 }
 
-// Close modal on backdrop
-document.getElementById('terrModal').addEventListener('click',e=>{
-  if(e.target===document.getElementById('terrModal'))closeTerrModal();
-});
+// ── Modal agregar / editar ──
+function regAbrirModal(t,id){
+  regEditId=id||null;
+  const g=id?REG.registros.find(r=>r.id===id):null;
+  const sel=document.getElementById('rm-terr');
+  sel.innerHTML=Object.keys(REG.territorios).map(Number).sort((a,b)=>a-b)
+    .map(n=>`<option value="${n}">${n}${REG.territorios[n].nombre?' · '+escHtml(REG.territorios[n].nombre):''}</option>`).join('');
+  sel.value=g?g.t:(t||'');
+  const nombres=[...new Set(REG.registros.map(r=>r.enc).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  document.getElementById('rm-encs').innerHTML=nombres.map(n=>`<option value="${escHtml(n)}">`).join('');
+  document.getElementById('rm-enc').value=g?g.enc:'';
+  document.getElementById('rm-asig').value=g?g.asig:fechaISO(new Date());
+  document.getElementById('rm-comp').value=g?g.comp:'';
+  document.getElementById('rm-obs').value=g?(g.obs||''):'';
+  document.getElementById('regModalTitle').textContent=g?'✏️ Editar registro':'➕ Registrar territorio';
+  document.getElementById('terrModal').classList.add('open');
+}
+function closeTerrModal(){document.getElementById('terrModal').classList.remove('open');}
+function regGuardarModal(){
+  const t=parseInt(document.getElementById('rm-terr').value);
+  const enc=document.getElementById('rm-enc').value.trim();
+  const asig=document.getElementById('rm-asig').value;
+  const comp=document.getElementById('rm-comp').value;
+  if(!t){alert('Elige el territorio.');return;}
+  if(!enc){alert('Escribe a quién se asignó.');return;}
+  if(!asig){alert('Indica la fecha en que se asignó.');return;}
+  if(comp&&comp<asig){alert('La fecha de completado no puede ser anterior a la de asignación.');return;}
+  const obs=document.getElementById('rm-obs').value.trim();
+  if(regEditId){
+    const g=REG.registros.find(r=>r.id===regEditId);
+    Object.assign(g,{t,enc,asig,comp,obs,manual:true});delete g.compProg;
+  }else{
+    REG.registros.push({id:'m'+Date.now().toString(36),t,enc,asig,comp,obs,origen:'manual',manual:true});
+  }
+  regAbiertos.add(t);closeTerrModal();regCambio();renderRegistro();
+  toast(regEditId?'✅ Registro actualizado':'✅ Registro agregado');
+}
+function regBorrar(id){
+  const g=REG.registros.find(r=>r.id===id);if(!g)return;
+  if(!confirm(`¿Eliminar el registro de ${nombreTerr(g.t)} (${g.enc}, ${fechaCorta(g.asig)})?`))return;
+  REG.registros=REG.registros.filter(r=>r.id!==id);
+  regCambio();renderRegistro();toast('🗑 Registro eliminado');
+}
+document.getElementById('terrModal').addEventListener('click',e=>{if(e.target.id==='terrModal')closeTerrModal();});
+
+// ── Descargar S-13 en Word (mismo formato que los registros actualizados) ──
+function cargarLibDocx(){
+  if(window.docx)return Promise.resolve(window.docx);
+  return new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
+    s.onload=()=>window.docx?res(window.docx):rej(new Error('Generador de Word no disponible'));
+    s.onerror=()=>rej(new Error('No se pudo cargar el generador de Word (¿sin internet?)'));
+    document.head.appendChild(s);
+  });
+}
+async function descargarS13(){
+  toast('⏳ Preparando el S-13 en Word…');
+  let D;try{D=await cargarLibDocx();}catch(e){toast('❌ '+e.message);return;}
+  const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,AlignmentType,BorderStyle,WidthType,ShadingType,VerticalAlign}=D;
+  const BS={style:BorderStyle.SINGLE,size:4,color:'000000'},BN={style:BorderStyle.NONE,size:0,color:'FFFFFF'};
+  const borders={top:BS,bottom:BS,left:BS,right:BS},bordersNone={top:BN,bottom:BN,left:BN,right:BN};
+  const CW=[709,1276,1067,1067,1067,1068,1067,1067,1067,1068];const TW=CW.reduce((a,b)=>a+b,0);
+  const txt=(text,o={})=>new TextRun({text:String(text||''),font:'Carlito',size:o.size||16,bold:!!o.bold,color:o.color||'000000',break:o.brk||0});
+  const cell=(content,o={})=>new TableCell({borders:o.borders||borders,width:{size:o.width||1067,type:WidthType.DXA},
+    shading:o.fill?{fill:o.fill,type:ShadingType.CLEAR}:undefined,verticalAlign:VerticalAlign.CENTER,columnSpan:o.span||1,rowSpan:o.rowSpan||1,
+    margins:{top:50,bottom:50,left:70,right:70},children:[new Paragraph({alignment:AlignmentType.CENTER,children:Array.isArray(content)?content:[content]})]});
+  const H='D9D9D9';
+  const head1=()=>new TableRow({tableHeader:true,children:[
+    cell(txt('Núm. de terr.',{size:14,color:'404040'}),{width:CW[0],fill:H,rowSpan:2}),
+    cell(txt('Última fecha en que se completó*',{size:14,color:'404040'}),{width:CW[1],fill:H,rowSpan:2}),
+    ...[0,1,2,3].map(i=>cell(txt('Asignado a',{size:14,color:'404040'}),{width:CW[2+i*2]+CW[3+i*2],fill:H,span:2}))]});
+  const head2=()=>new TableRow({tableHeader:true,children:[0,1,2,3].flatMap(i=>[
+    cell(txt('Fecha en que se asignó',{size:13,color:'404040'}),{width:CW[2+i*2],fill:H}),
+    cell(txt('Fecha en que se completó',{size:13,color:'404040'}),{width:CW[3+i*2],fill:H})])});
+  const nums=Object.keys(REG.territorios).map(Number).filter(n=>REG.territorios[n].tipo===regVista).sort((a,b)=>a-b);
+  const listas={};nums.forEach(n=>listas[n]=regOrdenados(n));
+  const paginas=Math.max(1,...nums.map(n=>Math.ceil(listas[n].length/4)));
+  const fechas=REG.registros.map(g=>g.comp||g.asig).filter(Boolean).sort();
+  const anio=(fechas.pop()||fechaISO(new Date())).slice(0,4);
+  const sections=[];
+  for(let p=0;p<paginas;p++){
+    const rows=[head1(),head2()];
+    nums.forEach(n=>{
+      const lst=listas[n];const slots=[0,1,2,3].map(i=>lst[p*4+i]||null);
+      const previas=p===0?lst.slice(0,4):lst.slice(0,p*4);
+      const ultima=previas.map(g=>g.comp).filter(Boolean).sort().pop()||'';
+      const nombre=REG.territorios[n].nombre;
+      const numCell=nombre?[txt(String(n),{size:18,bold:true}),txt(nombre,{size:12,brk:1})]:[txt(String(n),{size:18})];
+      rows.push(new TableRow({children:[
+        cell(numCell,{width:CW[0],rowSpan:2}),cell(txt(fechaCorta(ultima),{size:18}),{width:CW[1],rowSpan:2}),
+        ...slots.map((g,i)=>cell(txt(g?g.enc:'',{size:18}),{width:CW[2+i*2]+CW[3+i*2],span:2}))]}));
+      rows.push(new TableRow({children:slots.flatMap((g,i)=>[
+        cell(txt(g?fechaCorta(g.asig):'',{size:18}),{width:CW[2+i*2]}),
+        cell(txt(g?fechaCorta(g.comp):'',{size:18}),{width:CW[3+i*2]})])}));
+    });
+    sections.push({properties:{page:{size:{width:11906,height:16838},margin:{top:900,right:720,bottom:900,left:720}}},children:[
+      new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:160},children:[txt('REGISTRO DE ASIGNACIÓN DE TERRITORIO',{size:24,bold:true})]}),
+      new Table({width:{size:4200,type:WidthType.DXA},columnWidths:[2000,1000,1200],rows:[new TableRow({children:[
+        new TableCell({borders:bordersNone,width:{size:2000,type:WidthType.DXA},children:[new Paragraph({children:[txt('Año de servicio:',{bold:true,size:20})]})]}),
+        new TableCell({borders:{...bordersNone,bottom:BS},width:{size:1000,type:WidthType.DXA},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[txt(anio,{bold:true,size:20})]})]}),
+        new TableCell({borders:bordersNone,width:{size:1200,type:WidthType.DXA},children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[txt(paginas>1?`Hoja ${p+1} de ${paginas}`:'',{size:16,color:'666666'})]})]})]})]}),
+      new Paragraph({spacing:{after:120},children:[]}),
+      new Table({width:{size:TW,type:WidthType.DXA},columnWidths:CW,rows}),
+      new Paragraph({spacing:{before:120},children:[txt('*Cuando comience una nueva página, anote en esta columna la última fecha en que los territorios se completaron.',{size:16})]})
+    ]});
+  }
+  const blob=await Packer.toBlob(new Document({sections}));
+  const a=document.createElement('a');
+  a.download=`registro_${anio}_${regVista==='urbano'?'urbanos':'rurales'}.docx`;
+  a.href=URL.createObjectURL(blob);a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  toast(`✅ S-13 ${regVista==='urbano'?'urbanos':'rurales'} descargado${paginas>1?` (${paginas} hojas)`:''}`);
+}
+
+function regInit(){
+  REG=regCargarLocal();
+  regDesdePrograma();
+}
 
 // ══════════════════════════════════════════════
 //  HISTORIAL DE PROGRAMAS SEMANALES
@@ -2209,13 +2037,9 @@ applyTheme(currentTheme);
 // Cargar desde localStorage automáticamente, o usar datos por defecto
 if(!loadLocal()){render(defaultRows);}
 renderAviso();
+regInit();
+driveAutoConectar();
 document.getElementById('thAct').style.display='none';
-// Populate territory number select
-(()=>{const s=document.getElementById('tm-num');for(let i=1;i<=33;i++){const o=document.createElement('option');o.value=i;o.textContent='Territorio '+i;s.appendChild(o);}})();
-
-(async()=>{
-  driveSetStatus('Listo. Usa los botones de Drive para sincronizar.','#888');
-})();
 </script>
 </body>
 </html>
