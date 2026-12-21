@@ -569,8 +569,7 @@ let driveConectado=false;
 function driveAlConectar(){
   if(driveConectado)return;driveConectado=true;
   driveSetStatus('☁️ Conectado con Google Drive','#81c995');
-  regCargarDrive();
-  driveCargarSiMasNuevo();
+  (async()=>{await regCargarDrive();await driveCargarSiMasNuevo();})();
 }
 function driveAutoConectar(intentos=0){
   if(!gdInitClient()){if(intentos<60)setTimeout(()=>driveAutoConectar(intentos+1),250);else driveMostrarBanner();return;}
@@ -665,16 +664,72 @@ function aplicarProgramaDrive(data){
   renderAviso();
   saveLocal();
 }
-// Al conectar: si el programa en Drive es más nuevo que el de este equipo, se carga solo
+// Semana (lunes ISO) de un programa guardado
+function semanaDeDatos(d){const l=lunesDeSubtitulo(d&&d.subtitulo);return l?fechaISO(l):'';}
+function programaActual(){
+  return{titulo:document.getElementById('titulo').innerText,subtitulo:document.getElementById('subtitulo').innerText,rows:getRows(),fuenteId:currentFont.id,temaId:currentTheme.id};
+}
+// Guarda una semana en "Programas anteriores" (historial_programas.json) sin perder sus marcas
+async function archivarSemana(data){
+  const sem=semanaDeDatos(data);if(!sem||!data.rows)return;
+  await cargarHistorialDrive();
+  const peso=p=>(p.rows||[]).filter(r=>r.done||(r.obs&&r.obs.trim())).length;
+  const idx=PROG_HIST.findIndex(p=>semanaDeDatos(p)===sem);
+  if(idx>=0&&peso(PROG_HIST[idx])>peso(data))return;   // ya está archivada con igual o más información
+  const entrada={id:'ph_'+Date.now(),titulo:data.titulo||'Programa de Predicación',subtitulo:data.subtitulo,rows:data.rows,
+    guardadoEn:new Date().toLocaleString('es-CL',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+  if(idx>=0)PROG_HIST[idx]=entrada;else PROG_HIST.unshift(entrada);
+  await guardarHistorialDrive();
+}
+// Semanas que esperan ser archivadas en Drive (cuando no había conexión)
+function pendientesArchivar(){
+  try{const v=JSON.parse(localStorage.getItem('lm_archivar')||'[]');return Array.isArray(v)?v:[v];}catch(e){return [];}
+}
+function agregarPendiente(d){
+  const lst=pendientesArchivar().filter(p=>semanaDeDatos(p)!==semanaDeDatos(d));
+  lst.push(d);try{localStorage.setItem('lm_archivar',JSON.stringify(lst));}catch(e){}
+}
+async function archivarPendientes(){
+  const lst=pendientesArchivar();if(!lst.length)return;
+  for(const d of lst){try{regDesdePrograma(d);}catch(e){} await archivarSemana(d);}
+  localStorage.removeItem('lm_archivar');
+  if(document.getElementById('tab-programas')?.classList.contains('active'))renderProgHist();
+}
+// Archiva una semana: en Drive si hay conexión; si no, queda pendiente hasta conectar
+function archivarAuto(d){
+  if(!semanaDeDatos(d)||!d.rows||!d.rows.length)return;
+  agregarPendiente(d);
+  if(driveConectado&&gdToken&&Date.now()<gdTokenExp){
+    archivarPendientes().then(()=>toast('🗄️ Semana anterior archivada en "Programas anteriores"'))
+      .catch(e=>console.warn('[Archivo]',e));
+  }else{
+    toast('🗄️ Semana anterior guardada; se archivará en Drive al conectar');
+  }
+}
+// Al conectar: gana siempre la semana más reciente entre este equipo y Drive.
+// La semana que queda atrás se archiva (con sus marcas) y sus "Hecho" pasan al registro de territorios.
 async function driveCargarSiMasNuevo(){
   try{
-    const f=await gdFindFile(GD_FILE_PROG);if(!f)return;
+    // Semana antigua que este equipo tenía guardada cuando se publicó una semana nueva
+    await archivarPendientes();
+    const local=programaActual();const semLocal=semanaDeDatos(local);
+    const f=await gdFindFile(GD_FILE_PROG);
+    const drive=f?await gdLoadFile(GD_FILE_PROG):null;
+    const semDrive=drive&&drive.rows?semanaDeDatos(drive):'';
+    if(!semDrive||semLocal>semDrive){
+      // Drive tiene una semana anterior (o nada): se archiva y se sube la semana actual
+      if(drive&&drive.rows){regDesdePrograma(drive);await archivarSemana(drive);}
+      await gdSaveFile(GD_FILE_PROG,JSON.stringify(local,null,2));
+      driveSetStatus(`☁️ Conectado · semana ${local.subtitulo} guardada en Drive`,'#81c995');
+      return;
+    }
+    if(editing)return;
     const localTs=parseInt(localStorage.getItem('lm_local_ts')||'0');
-    if(editing||new Date(f.modifiedTime).getTime()<=localTs)return;
-    const data=await gdLoadFile(GD_FILE_PROG);
-    if(!data||!data.rows)return;
-    aplicarProgramaDrive(data);
-    toast('☁️ Programa actualizado desde Drive');
+    if(semDrive>semLocal||new Date(f.modifiedTime).getTime()>localTs){
+      if(semDrive>semLocal){regDesdePrograma(local);await archivarSemana(local);}
+      aplicarProgramaDrive(drive);
+      toast('☁️ Programa actualizado desde Drive');
+    }
   }catch(e){console.warn('[Drive] programa',e);}
 }
 
@@ -948,6 +1003,11 @@ function loadLocal(){
     if(!raw)return false;
     const data=JSON.parse(raw);
     if(!data.rows)return false;
+    const semPublicada=semanaDeDatos({subtitulo:document.getElementById('subtitulo').innerText});
+    if(semPublicada&&semanaDeDatos(data)&&semanaDeDatos(data)<semPublicada){
+      agregarPendiente(data);   // se archiva en Drive al conectar
+      return false;
+    }
     if(data.titulo)document.getElementById('titulo').innerText=data.titulo;
     if(data.subtitulo)document.getElementById('subtitulo').innerText=data.subtitulo;
     render(data.rows);
@@ -1431,11 +1491,10 @@ function generarSemana(){
   const lunes=new Date(fechaStr+'T12:00');
   if(lunes.getDay()!==1){toast('⚠️ La fecha debe ser un lunes');return;}
   const rowsActuales=getRows();
-  const sinArchivar=rowsActuales.some(r=>r.done||(r.obs&&r.obs.trim()));
-  if(sinArchivar){
-    const ok=confirm('⚠️ La semana actual tiene territorios marcados como "Hecho" u observaciones sin archivar.\n\nSi generas la nueva semana ahora, esas marcas se perderán para siempre.\n\n¿Ya archivaste la semana actual en "Programas anteriores"?\n\nPulsa Aceptar solo si ya la archivaste (o si no te importa perder las marcas).');
-    if(!ok)return;
-  }
+  // Archivar automáticamente la semana actual (con sus marcas) antes de reemplazarla
+  const semanaAnterior=programaActual();
+  try{regDesdePrograma(semanaAnterior);}catch(e){}
+  archivarAuto(semanaAnterior);
 
   const domingo=new Date(lunes);domingo.setDate(lunes.getDate()+6);
   const dIni=String(lunes.getDate()).padStart(2,'0');
@@ -1596,13 +1655,15 @@ async function regCargarDrive(){
 }
 
 // ── Conexión con el programa semanal ──
-function regDesdePrograma(){
+function regDesdePrograma(datos){
   if(!REG)return;
-  const lunes=lunesDeSubtitulo(document.getElementById('subtitulo')?.innerText);
+  const sub=datos?datos.subtitulo:document.getElementById('subtitulo')?.innerText;
+  const filas=datos?(datos.rows||[]):getRows();
+  const lunes=lunesDeSubtitulo(sub);
   if(!lunes)return;
   const semana=fechaISO(lunes);
   const info={};let diaIdx=-1;
-  getRows().forEach(r=>{
+  filas.forEach(r=>{
     if(r.dia){const k=DIAS_N.indexOf(sinTildes(r.dia).trim().split(/\s+/)[0]);if(k>=0)diaIdx=k;}
     if(diaIdx<0)return;
     const f=new Date(lunes);f.setDate(f.getDate()+diaIdx);const fecha=fechaISO(f);
@@ -1829,6 +1890,7 @@ async function descargarS13(){
 
 function regInit(){
   REG=regCargarLocal();
+  pendientesArchivar().forEach(d=>{try{regDesdePrograma(d);}catch(e){}});
   regDesdePrograma();
 }
 
