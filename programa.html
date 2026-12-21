@@ -706,12 +706,26 @@ function archivarAuto(d){
     toast('🗄️ Semana anterior guardada; se archivará en Drive al conectar');
   }
 }
+// Programa sin encargados (plantilla recién generada con "Nueva semana")
+function programaVacio(d){
+  return !!d&&Array.isArray(d.rows)&&d.rows.every(r=>!(r.enc||'').replace(/^\s*grupos?[^:]*:\s*/i,'').trim()&&!r.done);
+}
+// Semana 14–20 dic que se reemplazó sin archivar: se recupera una vez en "Programas anteriores"
+const SEMANA_RECUPERADA={"titulo": "Programa de Predicación", "subtitulo": "14 AL 20 DE DICIEMBRE", "rows": [{"dia": "Lunes 14", "hora": "10:00", "enc": "Moisés Orellana", "lugar": "Salón del Reino", "ter": "Predicación en las calles y carritos", "done": true, "obs": ""}, {"dia": "", "hora": "18:30", "enc": "Wladimir López", "lugar": "Zoom", "ter": "Predicación por cartas", "done": true, "obs": ""}, {"dia": "Martes 15", "hora": "18:30", "enc": "Víctor Fuentes", "lugar": "Salón del Reino", "ter": "Territorio 23", "done": true, "obs": ""}, {"dia": "Miércoles 16", "hora": "10:00", "enc": "Esteban Espinoza", "lugar": "Salón del Reino", "ter": "Territorio de Negocios", "done": true, "obs": ""}, {"dia": "Jueves 17", "hora": "10:00", "enc": "Christian Araya", "lugar": "Salón del Reino", "ter": "Predicación Rural: Cont. El Torreón", "done": false, "obs": "Suspendido por clima"}, {"dia": "Viernes 18", "hora": "18:30", "enc": "Andrés Acuña", "lugar": "Salón del Reino", "ter": "Cont. Territorio 27", "done": true, "obs": ""}, {"dia": "Sábado 19", "hora": "10:30", "enc": "Grupos 1 y 3: Fabian Arévalo", "lugar": "Salón del Reino", "ter": "Territorio 33", "done": false, "obs": "Suspendido por clima"}, {"dia": "", "hora": "10:30", "enc": "Grupos 2 y 4: José Luis Lazo", "lugar": "Familia Lazo", "ter": "Territorio 18", "done": true, "obs": ""}, {"dia": "Domingo 20", "hora": "10:30", "enc": "Víctor Fuentes", "lugar": "Casa Hna. Wally", "ter": "Cont. Territorio 10 y 11", "done": false, "obs": "Territorio 11 pendiente"}]};
+async function recuperarSemanaPerdida(){
+  try{
+    if(localStorage.getItem('lm_rec_1214'))return;
+    await archivarSemana(SEMANA_RECUPERADA);
+    localStorage.setItem('lm_rec_1214','1');
+  }catch(e){console.warn('[Recuperar]',e);}
+}
 // Al conectar: gana siempre la semana más reciente entre este equipo y Drive.
 // La semana que queda atrás se archiva (con sus marcas) y sus "Hecho" pasan al registro de territorios.
 async function driveCargarSiMasNuevo(){
   try{
     // Semana antigua que este equipo tenía guardada cuando se publicó una semana nueva
     await archivarPendientes();
+    await recuperarSemanaPerdida();
     const local=programaActual();const semLocal=semanaDeDatos(local);
     const f=await gdFindFile(GD_FILE_PROG);
     const drive=f?await gdLoadFile(GD_FILE_PROG):null;
@@ -719,6 +733,12 @@ async function driveCargarSiMasNuevo(){
     if(!semDrive||semLocal>semDrive){
       // Drive tiene una semana anterior (o nada): se archiva y se sube la semana actual
       if(drive&&drive.rows){regDesdePrograma(drive);await archivarSemana(drive);}
+      await gdSaveFile(GD_FILE_PROG,JSON.stringify(local,null,2));
+      driveSetStatus(`☁️ Conectado · semana ${local.subtitulo} guardada en Drive`,'#81c995');
+      return;
+    }
+    // Misma semana, pero en Drive quedó la plantilla vacía: se sube el programa completo
+    if(semDrive===semLocal&&programaVacio(drive)&&!programaVacio(local)){
       await gdSaveFile(GD_FILE_PROG,JSON.stringify(local,null,2));
       driveSetStatus(`☁️ Conectado · semana ${local.subtitulo} guardada en Drive`,'#81c995');
       return;
@@ -736,12 +756,12 @@ async function driveCargarSiMasNuevo(){
 const defaultRows=[
   {dia:"Lunes\n21",     hora:"10:00",enc:"Edgardo Salcedo",               lugar:"Salón del Reino",        ter:"Predicación en las calles y carritos"},
   {dia:"",              hora:"18:30",enc:"Moisés Orellana",               lugar:"Zoom",                   ter:"Predicación por cartas"},
-  {dia:"Martes\n22",    hora:"18:30",enc:"Nelson Araya",                  lugar:"Familia Martínez",       ter:"Cont. Territorio 11"},
+  {dia:"Martes\n22",    hora:"18:30",enc:"Víctor Fuentes",                lugar:"Familia Martínez",       ter:"Cont. Territorio 11"},
   {dia:"Miércoles\n23", hora:"10:00",enc:"Christian Martínez",            lugar:"Salón del Reino",        ter:"Territorio de Negocios"},
   {dia:"Jueves\n24",    hora:"10:00",enc:"Christian Araya",               lugar:"Salón del Reino",        ter:"Territorio 33"},
   {dia:"Viernes\n25",   hora:"10:30",enc:"Víctor Fuentes",                lugar:"Salón del Reino",        ter:"Predicación Rural: Cumbre Alta"},
-  {dia:"Sábado\n26",    hora:"10:30",enc:"Grupos 1 y 4:\nWladimir López", lugar:"Salón del Reino",        ter:"Territorio 9"},
-  {dia:"",              hora:"10:30",enc:"Grupos 2 y 3:\nRicardo Flores", lugar:"Familia Lazo",           ter:"Territorio 17"},
+  {dia:"Sábado\n26",    hora:"10:30",enc:"Grupos 1 y 4:\nWladimir López", lugar:"Salón del Reino",        ter:"Territorio 31"},
+  {dia:"",              hora:"10:30",enc:"Grupos 2 y 3:\nFabian Arévalo", lugar:"Familia Lazo",           ter:"Territorio 17"},
   {dia:"Domingo\n27",   hora:"10:30",enc:"Esteban Espinoza",              lugar:"Salón del Reino",        ter:"Territorio 1 y 2"},
 ];
 
@@ -1008,6 +1028,8 @@ function loadLocal(){
       agregarPendiente(data);   // se archiva en Drive al conectar
       return false;
     }
+    // Misma semana que la publicada, pero guardada como plantilla vacía: se usa la publicada
+    if(semPublicada&&semanaDeDatos(data)===semPublicada&&programaVacio(data)&&!programaVacio({rows:defaultRows}))return false;
     if(data.titulo)document.getElementById('titulo').innerText=data.titulo;
     if(data.subtitulo)document.getElementById('subtitulo').innerText=data.subtitulo;
     render(data.rows);
