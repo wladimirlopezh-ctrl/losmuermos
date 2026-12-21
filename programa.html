@@ -381,7 +381,7 @@ td.obs-col{padding:5px !important;background:#fffdf5 !important;}
 <div class="card">
   <div class="header">
     <h1 id="titulo">Programa de Predicación</h1>
-    <p class="subtitle" id="subtitulo">07 al 13 de Diciembre</p>
+    <p class="subtitle" id="subtitulo">21 al 27 de Diciembre</p>
   </div>
   <div class="gold-bar"></div>
   <table>
@@ -893,18 +893,15 @@ async function syncTerrFromMapa(){
 const APPS_SCRIPT_URL=''; // Mantenido por compatibilidad, ya no se usa
 
 const defaultRows=[
-  {dia:"Lunes\n07",     hora:"10:00",enc:"Víctor Fuentes",                lugar:"Salón del Reino",        ter:"Predicación en las calles"},
-  {dia:"",              hora:"18:00",enc:"Moisés Orellana",               lugar:"Zoom",                   ter:"Predicación por cartas"},
-  {dia:"Martes\n08",    hora:"10:30",enc:"Víctor Fuentes",                lugar:"Salón del Reino",        ter:"Predicación Rural: El Torreón"},
-  {dia:"Miércoles\n09", hora:"10:00",enc:"José Luis Lazo",                lugar:"Salón del Reino",        ter:"Territorio de Negocios"},
-  {dia:"Jueves\n10",    hora:"18:30",enc:"Edgardo Salcedo",               lugar:"Familia Riquelme",       ter:"Territorio 21"},
-  {dia:"Viernes\n11",   hora:"18:30",enc:"Andrés Acuña",                  lugar:"Salón del Reino",        ter:"Territorio 27"},
-  {dia:"Sábado\n12",    hora:"10:30",enc:"Grupos 1 y 2:\nChristian Araya",lugar:"Salón del Reino",        ter:"Territorio 25 y 26"},
-  {dia:"",              hora:"10:30",enc:"Grupos 3 y 4:\nFabian Arévalo",lugar:"Familia Fuentes",        ter:"Territorio 12"},
-  {dia:"Domingo\n13",   hora:"10:30",enc:"Grupo 1:\nWladimir López",      lugar:"Familia Araya",          ter:"Territorio 33"},
-  {dia:"",              hora:"10:30",enc:"Grupo 2:\nEdgardo Salcedo",     lugar:"Salón del Reino",        ter:"Territorio 23"},
-  {dia:"",              hora:"10:30",enc:"Grupo 3:\nAndrés Acuña",        lugar:"Casa Hna. Wally Ovalle", ter:"Territorio 10"},
-  {dia:"",              hora:"10:30",enc:"Grupo 4:\nRicardo Flores",      lugar:"Familia Lazo",           ter:"Territorio 18"},
+  {dia:"Lunes\n21",     hora:"10:00",enc:"Edgardo Salcedo",               lugar:"Salón del Reino",        ter:"Predicación en las calles y carritos"},
+  {dia:"",              hora:"18:30",enc:"Moisés Orellana",               lugar:"Zoom",                   ter:"Predicación por cartas"},
+  {dia:"Martes\n22",    hora:"18:30",enc:"Nelson Araya",                  lugar:"Familia Martínez",       ter:"Cont. Territorio 11"},
+  {dia:"Miércoles\n23", hora:"10:00",enc:"Christian Martínez",            lugar:"Salón del Reino",        ter:"Territorio de Negocios"},
+  {dia:"Jueves\n24",    hora:"10:00",enc:"Christian Araya",               lugar:"Salón del Reino",        ter:"Territorio 33"},
+  {dia:"Viernes\n25",   hora:"10:30",enc:"Víctor Fuentes",                lugar:"Salón del Reino",        ter:"Predicación Rural: Cumbre Alta"},
+  {dia:"Sábado\n26",    hora:"10:30",enc:"Grupos 1 y 4:\nWladimir López", lugar:"Salón del Reino",        ter:"Territorio 9"},
+  {dia:"",              hora:"10:30",enc:"Grupos 2 y 3:\nRicardo Flores", lugar:"Familia Lazo",           ter:"Territorio 17"},
+  {dia:"Domingo\n27",   hora:"10:30",enc:"Esteban Espinoza",              lugar:"Salón del Reino",        ter:"Territorio 1 y 2"},
 ];
 
 let editing=false;
@@ -1725,7 +1722,7 @@ function esPrimerDomingoDelMes(fecha){return fecha.getDate()<=7;}
 // Aviso del nuevo horario (instrucción del superintendente de circuito). Se puede ocultar con el botón 📢.
 const AVISO_PROGRAMA={
   titulo:'📢 Nuevo horario de predicación',
-  texto:'Por sugerencia del superintendente de circuito, en los próximos meses se potenciará la predicación por las tardes: martes y viernes a las '+HORA_TARDE+', casa en casa en zona urbana.'
+  texto:'Por sugerencia del superintendente de circuito, en los próximos meses se potenciará la predicación por las tardes: martes y viernes a las '+HORA_TARDE+', casa en casa en zona urbana. Esta semana: jueves 24 en la mañana (víspera de Navidad) y viernes 25 predicación rural por feriado.'
 };
 function avisoActivo(){try{return localStorage.getItem('lm_aviso')!=='off';}catch(e){return true;}}
 function renderAviso(){
