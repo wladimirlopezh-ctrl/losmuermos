@@ -1241,7 +1241,7 @@ async function generarCanvasObs(){
 
   const measureCv=document.createElement('canvas');
   const mctx=measureCv.getContext('2d');
-  mctx.font='16px sans-serif';
+  mctx.font='16px "Carlito",sans-serif';
   const rowsInfo=pend.map(r=>{
     const lines=wrapTextLines(mctx,'📍 '+r.obs,innerW);
     const h=54+lines.length*20;
@@ -1267,9 +1267,9 @@ async function generarCanvasObs(){
   hg.addColorStop(0,C.greenDark);hg.addColorStop(1,C.greenMid);ctx.fillStyle=hg;ctx.fill();ctx.restore();
   ctx.fillStyle=C.white;ctx.font='bold 34px "Carlito",sans-serif';ctx.textAlign='center';
   ctx.fillText('📍 Territorios Pendientes',W/2,cardY+48);
-  ctx.fillStyle=C.greenLight;ctx.font='300 17px sans-serif';
+  ctx.fillStyle=C.greenLight;ctx.font='300 17px "Carlito",sans-serif';
   ctx.fillText('SEMANA '+subtitulo,W/2,cardY+76);
-  ctx.fillStyle=C.gold;ctx.font='22px sans-serif';
+  ctx.fillStyle=C.gold;ctx.font='22px "Carlito",sans-serif';
   ctx.textAlign='left';ctx.fillText('✦',cardX+20,cardY+52);
   ctx.textAlign='right';ctx.fillText('✦',cardX+cardW-20,cardY+52);
 
@@ -1279,7 +1279,7 @@ async function generarCanvasObs(){
   ctx.fillStyle=gbg;ctx.fillRect(cardX,y,cardW,goldBarH);y+=goldBarH;
 
   if(!pend.length){
-    ctx.fillStyle='#888';ctx.font='17px sans-serif';ctx.textAlign='center';
+    ctx.fillStyle='#888';ctx.font='17px "Carlito",sans-serif';ctx.textAlign='center';
     ctx.fillText('✅ No hay territorios pendientes esta semana',W/2,y+40);
   }else{
     rowsInfo.forEach((info,i)=>{
@@ -1293,15 +1293,15 @@ async function generarCanvasObs(){
       bg2.addColorStop(0,C.greenMid);bg2.addColorStop(1,C.greenDark);
       ctx.save();ctx.fillStyle=bg2;roundRectFill(ctx,bx,by,bw,bh,br);
       ctx.fillStyle=C.white;ctx.textAlign='left';ctx.fillText(r.ter,bx+10,by+17,bw-16);ctx.restore();
-      ctx.fillStyle=C.greenDark;ctx.font='bold 14px sans-serif';ctx.textAlign='right';
+      ctx.fillStyle=C.greenDark;ctx.font='bold 14px "Carlito",sans-serif';ctx.textAlign='right';
       ctx.fillText(r.enc.split('\n')[0],cardX+cardW-18,by+17,cardW*0.4);
-      ctx.fillStyle=C.textDark;ctx.font='15px sans-serif';ctx.textAlign='left';
+      ctx.fillStyle=C.textDark;ctx.font='15px "Carlito",sans-serif';ctx.textAlign='left';
       lines.forEach((ln,li)=>ctx.fillText(ln,bx,by+46+li*20,innerW));
       y+=h;
     });
   }
 
-  ctx.fillStyle='#999';ctx.font='italic 13px sans-serif';ctx.textAlign='center';
+  ctx.fillStyle='#999';ctx.font='italic 13px "Carlito",sans-serif';ctx.textAlign='center';
   ctx.fillText('Para los capitanes de grupo — indica desde dónde continuar',W/2,y+32);
 
   return cv;
@@ -1377,8 +1377,8 @@ async function generarCanvas(){
   const hg=ctx.createLinearGradient(cardX,cardY,cardX+cardW,cardY+headerH);
   hg.addColorStop(0,C.greenDark);hg.addColorStop(1,C.greenMid);ctx.fillStyle=hg;ctx.fill();ctx.restore();
   ctx.fillStyle=C.white;ctx.font=F.title;ctx.textAlign='center';ctx.fillText(titulo,W/2,cardY+60);
-  ctx.fillStyle=C.greenLight;ctx.font='300 22px sans-serif';ctx.fillText(subtitulo,W/2,cardY+98);
-  ctx.fillStyle=C.gold;ctx.font='bold 26px sans-serif';
+  ctx.fillStyle=C.greenLight;ctx.font='300 22px "Carlito",sans-serif';ctx.fillText(subtitulo,W/2,cardY+98);
+  ctx.fillStyle=C.gold;ctx.font='bold 26px "Carlito",sans-serif';
   ctx.textAlign='left';ctx.fillText('✦',cardX+24,cardY+68);
   ctx.textAlign='right';ctx.fillText('✦',cardX+cardW-24,cardY+68);
 
