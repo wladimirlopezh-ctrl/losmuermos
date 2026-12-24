@@ -754,15 +754,15 @@ async function driveCargarSiMasNuevo(){
 }
 
 const defaultRows=[
-  {dia:"Lunes\n21",     hora:"10:00",enc:"Edgardo Salcedo",               lugar:"Salón del Reino",        ter:"Predicación en las calles y carritos"},
-  {dia:"",              hora:"18:30",enc:"Moisés Orellana",               lugar:"Zoom",                   ter:"Predicación por cartas"},
-  {dia:"Martes\n22",    hora:"18:30",enc:"Víctor Fuentes",                lugar:"Familia Martínez",       ter:"Cont. Territorio 11"},
-  {dia:"Miércoles\n23", hora:"10:00",enc:"Christian Martínez",            lugar:"Salón del Reino",        ter:"Territorio de Negocios"},
-  {dia:"Jueves\n24",    hora:"10:00",enc:"Christian Araya",               lugar:"Salón del Reino",        ter:"Territorio 33"},
-  {dia:"Viernes\n25",   hora:"10:30",enc:"Víctor Fuentes",                lugar:"Salón del Reino",        ter:"Predicación Rural: Cumbre Alta"},
-  {dia:"Sábado\n26",    hora:"10:30",enc:"Grupos 1 y 4:\nWladimir López", lugar:"Salón del Reino",        ter:"Territorio 31"},
-  {dia:"",              hora:"10:30",enc:"Grupos 2 y 3:\nFabian Arévalo", lugar:"Familia Lazo",           ter:"Territorio 17"},
-  {dia:"Domingo\n27",   hora:"10:30",enc:"Esteban Espinoza",              lugar:"Salón del Reino",        ter:"Territorio 1 y 2"},
+  {dia:"Lunes\n21",hora:"10:00",enc:"Edgardo Salcedo",lugar:"Salón del Reino",ter:"Predicación en las calles y carritos"},
+  {dia:"",hora:"18:30",enc:"Moisés Orellana",lugar:"Zoom",ter:"Predicación por cartas"},
+  {dia:"Martes\n22",hora:"18:30",enc:"Víctor Fuentes",lugar:"Casa Hna. Wally Ovalle",ter:"Cont. Territorio 11"},
+  {dia:"Miércoles\n23",hora:"10:00",enc:"José Luis Lazo",lugar:"Salón del Reino",ter:"Territorio de Negocios"},
+  {dia:"Jueves\n24",hora:"10:00",enc:"Christian Araya",lugar:"Casa Hna. Alicia España",ter:"Territorio 29"},
+  {dia:"Viernes\n25",hora:"10:30",enc:"Andrés Acuña",lugar:"Salón del Reino",ter:"Predicación Rural: Cumbre Alta"},
+  {dia:"Sábado\n26",hora:"10:30",enc:"Grupos 1 y 4:\nRicardo Flores",lugar:"Salón del Reino",ter:"Territorio 33"},
+  {dia:"",hora:"10:30",enc:"Grupos 2 y 3:\nFabian Arévalo",lugar:"Familia Toledo",ter:"Territorio 24"},
+  {dia:"Domingo\n27",hora:"10:30",enc:"Esteban Espinoza",lugar:"Salón del Reino",ter:"Territorios 1 y 2"},
 ];
 
 let editing=false;
@@ -1026,6 +1026,7 @@ function loadLocal(){
     const semPublicada=semanaDeDatos({subtitulo:document.getElementById('subtitulo').innerText});
     if(semPublicada&&semanaDeDatos(data)&&semanaDeDatos(data)<semPublicada){
       agregarPendiente(data);   // se archiva en Drive al conectar
+      localStorage.setItem('lm_local_ts','0');   // la versión de Drive de la semana publicada tiene prioridad
       return false;
     }
     // Misma semana que la publicada, pero guardada como plantilla vacía: se usa la publicada
@@ -1600,11 +1601,14 @@ function lunesDeSubtitulo(sub){
   let mes=-1,pos=1e9;
   Object.entries(MESES_N).forEach(([k,v])=>{const p=s.indexOf(k);if(p>=0&&p<pos){pos=p;mes=v;}});
   if(mes<0)return null;
-  const hoy=new Date();let mejor=null;
-  [hoy.getFullYear()-1,hoy.getFullYear(),hoy.getFullYear()+1].forEach(y=>{
+  // El subtítulo no trae año: un programa nunca es de más de 90 días en el futuro,
+  // y entre los años posibles se prefiere aquel en que la fecha cae lunes
+  const hoy=new Date();const limite=hoy.getTime()+90*864e5;const cand=[];
+  for(let y=hoy.getFullYear()+1;y>=hoy.getFullYear()-2;y--){
     const d=new Date(y,mes,parseInt(dm[0]),12);
-    if(!mejor||Math.abs(d-hoy)<Math.abs(mejor-hoy))mejor=d;
-  });
+    if(d.getTime()<=limite)cand.push(d);
+  }
+  const mejor=cand.find(d=>d.getDay()===1)||cand[0];
   mejor.setDate(mejor.getDate()-((mejor.getDay()+6)%7));
   return mejor;
 }
@@ -1684,6 +1688,14 @@ function regDesdePrograma(datos){
   const lunes=lunesDeSubtitulo(sub);
   if(!lunes)return;
   const semana=fechaISO(lunes);
+  let cambio=false;
+  // Registros creados por error con un año futuro (semana de mayo leída como 2027)
+  const tope=fechaISO(new Date(Date.now()+90*864e5));
+  const total=REG.registros.length;
+  REG.registros=REG.registros.filter(g=>!(g.origen==='programa'&&!g.manual&&g.prog>tope));
+  if(REG.registros.length!==total)cambio=true;
+  // Las semanas anteriores al 14-12-2026 ya están en el registro inicial (S-13)
+  if(semana<'2026-12-14'){if(cambio)regCambio();return;}
   const info={};let diaIdx=-1;
   filas.forEach(r=>{
     if(r.dia){const k=DIAS_N.indexOf(sinTildes(r.dia).trim().split(/\s+/)[0]);if(k>=0)diaIdx=k;}
@@ -1695,7 +1707,6 @@ function regDesdePrograma(datos){
       if(r.done&&fecha>x.hecho)x.hecho=fecha;
     });
   });
-  let cambio=false;
   // 1. Completados por esta semana: seguir el check "Hecho" (si se desmarca, vuelve a quedar abierto)
   REG.registros.forEach(g=>{
     if(g.compProg!==semana)return;
@@ -1719,6 +1730,8 @@ function regDesdePrograma(datos){
         REG.registros.push(g);cambio=true;
       }
     }
+    // Si cambió el encargado o el día en el programa, se actualiza la asignación
+    if(g.prog===semana&&!g.manual&&!g.comp&&((x.enc&&g.enc!==x.enc)||g.asig!==x.fecha)){if(x.enc)g.enc=x.enc;g.asig=x.fecha;cambio=true;}
     if(x.hecho&&!g.comp){g.comp=x.hecho;g.compProg=semana;cambio=true;}
   });
   if(cambio)regCambio();
