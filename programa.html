@@ -1488,10 +1488,10 @@ const DOMINGO_GRUPOS=[1,2,3,4].map(n=>({d:6, hora:'10:30', enc:`Grupo ${n}:\n`, 
 const DOMINGO_GENERAL=[{d:6, hora:'10:30', enc:'', lugar:'Salón del Reino', ter:''}];
 function esPrimerDomingoDelMes(fecha){return fecha.getDate()<=7;}
 
-// Aviso del nuevo horario (instrucción del superintendente de circuito). Se puede ocultar con el botón 📢.
+// Aviso de la semana, bajo la tabla. Se puede ocultar con el botón 📢.
 const AVISO_PROGRAMA={
-  titulo:'📢 Nuevo horario de predicación',
-  texto:'Por sugerencia del superintendente de circuito, en los próximos meses se potenciará la predicación por las tardes: martes y viernes a las '+HORA_TARDE+', casa en casa en zona urbana. Esta semana: jueves 24 en la mañana (víspera de Navidad) y viernes 25 predicación rural por feriado.'
+  titulo:'📢 Viernes 1 de enero: predicación por cartas presencial',
+  texto:'Nos reuniremos a las 10:30 en el Salón del Reino para escribir cartas. Traer algo para compartir en el desayuno.'
 };
 function avisoActivo(){try{return localStorage.getItem('lm_aviso')!=='off';}catch(e){return true;}}
 function renderAviso(){
